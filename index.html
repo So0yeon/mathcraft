@@ -365,7 +365,8 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Jua','Apple SD Got
       </div>
       <div class="deco-controls">
         <button class="deco-ctrl-btn" onclick="clearRoom()">🗑️ 전체 삭제</button>
-        <button class="deco-ctrl-btn danger" onclick="saveRoom()">💾 저장</button>
+        <button class="deco-ctrl-btn" onclick="saveRoom()">💾 저장</button>
+        <button class="deco-ctrl-btn" onclick="downloadRoom()" style="border-color:#4caf50;">📸 사진 저장</button>
       </div>
     </div>
   </div>
@@ -480,10 +481,18 @@ const WALLPAPERS = {
   w_pink:{id:'w_pink',name:'핑크 벽지',type:'wallpaper',css:'#fce4ec',price:60,rarity:'common',desc:'달콤한 핑크'},
   w_brick:{id:'w_brick',name:'벽돌 벽',type:'wallpaper',css:'#c07850',price:80,rarity:'common',desc:'마인크래프트 벽돌'},
   w_yellow:{id:'w_yellow',name:'노랑 벽지',type:'wallpaper',css:'#fff9c4',price:60,rarity:'common',desc:'화사한 노랑'},
+  w_purple:{id:'w_purple',name:'보라 벽지',type:'wallpaper',css:'#e8d5f5',price:70,rarity:'common',desc:'신비로운 보라색'},
+  w_mint:{id:'w_mint',name:'민트 벽지',type:'wallpaper',css:'#c8f5f0',price:70,rarity:'common',desc:'상큼한 민트'},
+  w_gray:{id:'w_gray',name:'시크 그레이',type:'wallpaper',css:'#e0e0e0',price:80,rarity:'common',desc:'세련된 무채색'},
   w_star:{id:'w_star',name:'별빛 밤하늘',type:'wallpaper',css:'#1a1a4e',price:200,rarity:'rare',desc:'반짝이는 밤하늘'},
   w_candy:{id:'w_candy',name:'캔디 벽지',type:'wallpaper',css:'linear-gradient(135deg,#fce4ec,#e1bee7)',price:180,rarity:'rare',desc:'달콤한 캔디 패턴'},
   w_ocean:{id:'w_ocean',name:'심해 벽지',type:'wallpaper',css:'linear-gradient(180deg,#006064,#004d40)',price:250,rarity:'rare',desc:'신비로운 심해'},
+  w_galaxy:{id:'w_galaxy',name:'은하수 벽지',type:'wallpaper',css:'linear-gradient(180deg,#000014,#0a0030,#1a0050)',price:300,rarity:'rare',desc:'끝없는 우주 은하수'},
+  w_forest:{id:'w_forest',name:'숲속 벽지',type:'wallpaper',css:'linear-gradient(180deg,#1a3a1a,#2d5a2d,#3d8b3d)',price:260,rarity:'rare',desc:'깊은 숲속의 나무들'},
+  w_sunset:{id:'w_sunset',name:'노을 벽지',type:'wallpaper',css:'linear-gradient(180deg,#ff9500,#ff6b35,#c0392b)',price:320,rarity:'rare',desc:'아름다운 저녁 노을'},
   w_dragon:{id:'w_dragon',name:'용의 궁전',type:'wallpaper',css:'linear-gradient(135deg,#4a0080,#1a0030)',price:500,rarity:'legendary',desc:'전설의 용이 사는 궁전'},
+  w_fire:{id:'w_fire',name:'불꽃 벽지',type:'wallpaper',css:'linear-gradient(135deg,#ff4444,#ff8800,#ffdd00)',price:700,rarity:'legendary',desc:'활활 타오르는 불꽃!'},
+  w_aurora:{id:'w_aurora',name:'오로라 벽지',type:'wallpaper',css:'linear-gradient(135deg,#00ff88,#0088ff,#8800ff,#ff0088)',price:800,rarity:'legendary',desc:'신비로운 오로라'},
 };
 
 const FLOORS = {
@@ -492,9 +501,14 @@ const FLOORS = {
   f_carpet_red:{id:'f_carpet_red',name:'빨간 카펫',type:'floor',emoji:'❤️',css:'#B71C1C',price:60,rarity:'common',desc:'화려한 빨간 카펫'},
   f_tile:{id:'f_tile',name:'흰 타일',type:'floor',emoji:'⬜',css:'#e0e0e0',price:70,rarity:'common',desc:'깔끔한 흰 타일'},
   f_grass:{id:'f_grass',name:'잔디 바닥',type:'floor',emoji:'🌿',css:'#388E3C',price:80,rarity:'common',desc:'싱그러운 잔디'},
+  f_sand:{id:'f_sand',name:'모래 바닥',type:'floor',emoji:'🌵',css:'#e8d5a0',price:80,rarity:'common',desc:'사막의 모래 바닥'},
+  f_dark:{id:'f_dark',name:'우주 바닥',type:'floor',emoji:'🌌',css:'#0a0a1a',price:90,rarity:'common',desc:'칠흑같은 우주 바닥'},
+  f_pink_carpet:{id:'f_pink_carpet',name:'핑크 카펫',type:'floor',emoji:'💗',css:'#f48fb1',price:90,rarity:'common',desc:'귀여운 핑크 카펫'},
   f_marble:{id:'f_marble',name:'대리석',type:'floor',emoji:'🔷',css:'linear-gradient(45deg,#e0e0e0,#bdbdbd)',price:120,rarity:'rare',desc:'고급스러운 대리석'},
+  f_cloud:{id:'f_cloud',name:'구름 바닥',type:'floor',emoji:'☁️',css:'linear-gradient(180deg,#ffffff,#e0e8ff)',price:250,rarity:'rare',desc:'폭신폭신 구름 위'},
   f_rainbow:{id:'f_rainbow',name:'무지개 바닥',type:'floor',emoji:'🌈',css:'linear-gradient(90deg,#f44336,#ff9800,#ffeb3b,#4caf50,#2196f3,#9c27b0)',price:280,rarity:'rare',desc:'화려한 무지개'},
   f_gold:{id:'f_gold',name:'황금 바닥',type:'floor',emoji:'⭐',css:'linear-gradient(45deg,#ffd700,#ffb800,#ffd700)',price:600,rarity:'legendary',desc:'전설의 황금 바닥'},
+  f_lava:{id:'f_lava',name:'용암 바닥',type:'floor',emoji:'🔥',css:'linear-gradient(90deg,#ff4444,#ff8800,#ff4444)',price:700,rarity:'legendary',desc:'뜨거운 용암이 흐른다!'},
 };
 
 const FURNITURES = {
@@ -503,33 +517,64 @@ const FURNITURES = {
   bookshelf:{id:'bookshelf',name:'책장',type:'furniture',emoji:'📚',price:90,rarity:'common',desc:'지식이 가득한 책장'},
   lamp:{id:'lamp',name:'스탠드',type:'furniture',emoji:'💡',price:50,rarity:'common',desc:'아늑한 스탠드'},
   sofa:{id:'sofa',name:'소파',type:'furniture',emoji:'🛋️',price:120,rarity:'common',desc:'편안한 소파'},
+  tv:{id:'tv',name:'텔레비전',type:'furniture',emoji:'📺',price:80,rarity:'common',desc:'재미있는 TV'},
+  computer:{id:'computer',name:'노트북',type:'furniture',emoji:'💻',price:90,rarity:'common',desc:'공부하는 노트북'},
+  gamepad:{id:'gamepad',name:'게임기',type:'furniture',emoji:'🎮',price:110,rarity:'common',desc:'신나는 게임기'},
+  guitar:{id:'guitar',name:'기타',type:'furniture',emoji:'🎸',price:130,rarity:'common',desc:'멋진 기타 연주'},
+  drum:{id:'drum',name:'드럼',type:'furniture',emoji:'🥁',price:140,rarity:'common',desc:'쿵쿵 드럼'},
+  microscope:{id:'microscope',name:'현미경',type:'furniture',emoji:'🔬',price:160,rarity:'rare',desc:'과학자의 현미경'},
   piano:{id:'piano',name:'피아노',type:'furniture',emoji:'🎹',price:200,rarity:'rare',desc:'아름다운 피아노'},
   telescope:{id:'telescope',name:'망원경',type:'furniture',emoji:'🔭',price:180,rarity:'rare',desc:'별을 보는 망원경'},
+  aquarium:{id:'aquarium',name:'수족관',type:'furniture',emoji:'🐠',price:220,rarity:'rare',desc:'알록달록 수족관'},
   bed_magic:{id:'bed_magic',name:'마법 침대',type:'furniture',emoji:'🌙',price:350,rarity:'rare',desc:'꿈속에서 마법을!'},
+  crystal_ball:{id:'crystal_ball',name:'수정구슬',type:'furniture',emoji:'🔮',price:450,rarity:'rare',desc:'미래를 보는 수정구슬'},
   throne:{id:'throne',name:'왕의 왕좌',type:'furniture',emoji:'👑',price:900,rarity:'legendary',desc:'나는 수학왕!'},
+  time_machine:{id:'time_machine',name:'타임머신',type:'furniture',emoji:'⏰',price:1200,rarity:'legendary',desc:'시간을 여행하는 기계'},
 };
 
 const DECORATIONS = {
   plant:{id:'plant',name:'화분',type:'decoration',emoji:'🌿',price:30,rarity:'common',desc:'생기 있는 화분'},
   flower:{id:'flower',name:'꽃',type:'decoration',emoji:'🌸',price:35,rarity:'common',desc:'예쁜 꽃'},
+  balloon:{id:'balloon',name:'풍선',type:'decoration',emoji:'🎈',price:25,rarity:'common',desc:'색색의 풍선'},
+  ribbon:{id:'ribbon',name:'리본',type:'decoration',emoji:'🎀',price:30,rarity:'common',desc:'예쁜 리본'},
+  music:{id:'music',name:'음표',type:'decoration',emoji:'🎵',price:35,rarity:'common',desc:'아름다운 음표'},
+  sunflower:{id:'sunflower',name:'해바라기',type:'decoration',emoji:'🌻',price:40,rarity:'common',desc:'밝은 해바라기'},
+  rose:{id:'rose',name:'장미',type:'decoration',emoji:'🌹',price:45,rarity:'common',desc:'아름다운 장미'},
   poster:{id:'poster',name:'포스터',type:'decoration',emoji:'🖼️',price:40,rarity:'common',desc:'멋진 포스터'},
   clock:{id:'clock',name:'벽시계',type:'decoration',emoji:'🕐',price:50,rarity:'common',desc:'째깍째깍 벽시계'},
   window:{id:'window',name:'창문',type:'decoration',emoji:'🌅',price:60,rarity:'common',desc:'햇살이 들어오는 창문'},
   globe:{id:'globe',name:'지구본',type:'decoration',emoji:'🌍',price:70,rarity:'common',desc:'세계를 품은 지구본'},
+  target:{id:'target',name:'과녁',type:'decoration',emoji:'🎯',price:60,rarity:'common',desc:'도전! 다트 과녁'},
+  medal:{id:'medal',name:'금메달',type:'decoration',emoji:'🥇',price:70,rarity:'common',desc:'1등 금메달'},
+  snowflake:{id:'snowflake',name:'눈꽃',type:'decoration',emoji:'❄️',price:90,rarity:'rare',desc:'반짝이는 눈꽃 결정'},
+  shooting_star:{id:'shooting_star',name:'별똥별',type:'decoration',emoji:'💫',price:110,rarity:'rare',desc:'소원을 빌어봐!'},
   trophy:{id:'trophy',name:'트로피',type:'decoration',emoji:'🏆',price:120,rarity:'rare',desc:'나는 수학왕!'},
+  crown:{id:'crown',name:'왕관 장식',type:'decoration',emoji:'👑',price:140,rarity:'rare',desc:'빛나는 왕관'},
+  mask:{id:'mask',name:'연극 마스크',type:'decoration',emoji:'🎭',price:160,rarity:'rare',desc:'극적인 연극 마스크'},
   rainbow_pot:{id:'rainbow_pot',name:'무지개 화분',type:'decoration',emoji:'🌈',price:160,rarity:'rare',desc:'색색의 무지개 화분'},
+  fire_deco:{id:'fire_deco',name:'불꽃',type:'decoration',emoji:'🔥',price:200,rarity:'rare',desc:'활활 타오르는 불꽃'},
   crystal:{id:'crystal',name:'크리스탈',type:'decoration',emoji:'💎',price:450,rarity:'legendary',desc:'신비로운 크리스탈'},
+  magic_wand:{id:'magic_wand',name:'마법 지팡이',type:'decoration',emoji:'⚡',price:350,rarity:'legendary',desc:'번개 마법 지팡이'},
 };
 
 const PETS = {
+  hamster:{id:'hamster',name:'햄스터',type:'pet',emoji:'🐹',price:150,rarity:'common',desc:'동글동글 햄스터'},
+  rabbit:{id:'rabbit',name:'토끼',type:'pet',emoji:'🐰',price:180,rarity:'common',desc:'폴짝폴짝 토끼'},
   cat:{id:'cat',name:'고양이',type:'pet',emoji:'🐱',price:200,rarity:'common',desc:'귀여운 고양이'},
   dog:{id:'dog',name:'강아지',type:'pet',emoji:'🐶',price:200,rarity:'common',desc:'충성스러운 강아지'},
-  rabbit:{id:'rabbit',name:'토끼',type:'pet',emoji:'🐰',price:180,rarity:'common',desc:'폴짝폴짝 토끼'},
-  hamster:{id:'hamster',name:'햄스터',type:'pet',emoji:'🐹',price:150,rarity:'common',desc:'동글동글 햄스터'},
+  frog:{id:'frog',name:'개구리',type:'pet',emoji:'🐸',price:160,rarity:'common',desc:'폴짝 개구리'},
+  bear:{id:'bear',name:'곰',type:'pet',emoji:'🐻',price:220,rarity:'common',desc:'포근한 곰'},
+  panda:{id:'panda',name:'판다',type:'pet',emoji:'🐼',price:260,rarity:'common',desc:'귀여운 판다'},
+  chick:{id:'chick',name:'병아리',type:'pet',emoji:'🐥',price:140,rarity:'common',desc:'삐약삐약 병아리'},
   penguin:{id:'penguin',name:'펭귄',type:'pet',emoji:'🐧',price:240,rarity:'rare',desc:'귀여운 펭귄'},
   fox:{id:'fox',name:'여우',type:'pet',emoji:'🦊',price:280,rarity:'rare',desc:'영리한 여우'},
+  tiger:{id:'tiger',name:'호랑이',type:'pet',emoji:'🐯',price:300,rarity:'rare',desc:'씩씩한 호랑이'},
+  lion:{id:'lion',name:'사자',type:'pet',emoji:'🦁',price:350,rarity:'rare',desc:'용감한 사자'},
+  owl:{id:'owl',name:'부엉이',type:'pet',emoji:'🦉',price:320,rarity:'rare',desc:'지혜로운 부엉이'},
+  dolphin:{id:'dolphin',name:'돌고래',type:'pet',emoji:'🐬',price:380,rarity:'rare',desc:'똑똑한 돌고래'},
   dragon:{id:'dragon',name:'드래곤',type:'pet',emoji:'🐉',price:1200,rarity:'legendary',desc:'전설의 드래곤!'},
   unicorn:{id:'unicorn',name:'유니콘',type:'pet',emoji:'🦄',price:1000,rarity:'legendary',desc:'신비로운 유니콘'},
+  phoenix:{id:'phoenix',name:'불사조',type:'pet',emoji:'🔥',price:1500,rarity:'legendary',desc:'영원히 사는 불사조'},
 };
 
 const BOXES = {
@@ -560,7 +605,7 @@ const ACHIEVEMENTS = {
 // ═══════════════════════════════════════════════════════════
 let S = {
   started:false,
-  player:{name:'플레이어',avatarIdx:0,level:1,xp:0,xpNeeded:100,coins:100,combo:0,bestCombo:0},
+  player:{name:'플레이어',avatarIdx:0,level:1,xp:0,xpNeeded:100,coins:50,combo:0,bestCombo:0},
   room:{wallpaper:'w_default',floor:'f_default',placed:[]},
   owned:['w_default','f_default'],
   daily:{date:'',claimed:false,loginCoins:50},
@@ -618,44 +663,45 @@ function getLCD(d1,d2){
 }
 
 function buildSameAdd(){
-  const d=pick(DENS);const n1=ri(1,Math.floor(d/2));const n2=ri(1,d-n1);
+  const d=pick(DENS);const n1=ri(1,Math.floor((d-1)/2));const n2=ri(1,d-1-n1);
   const ans=simplify(n1+n2,d);
-  return{typeLabel:'같은 분모 덧셈',question:`${frac(n1,d)} + ${frac(n2,d)} = ?`,answer:ans,coins:ri(10,20),xp:8,hint:`분모가 같으면 분자끼리 더해요! ${n1}+${n2}=${n1+n2}`};
+  return{typeLabel:'같은 분모 덧셈',question:`${frac(n1,d)} + ${frac(n2,d)} = ?`,answer:ans,coins:ri(1,2),xp:8,hint:`분모가 같으면 분자끼리 더해요! ${n1}+${n2}=${n1+n2}`};
 }
 function buildSameSub(){
-  const d=pick(DENS);const n1=ri(2,d);const n2=ri(1,n1-1);
+  const d=pick(DENS.filter(d=>d>=3));const n1=ri(2,d-1);const n2=ri(1,n1-1);
   const ans=simplify(n1-n2,d);
-  return{typeLabel:'같은 분모 뺄셈',question:`${frac(n1,d)} - ${frac(n2,d)} = ?`,answer:ans,coins:ri(10,20),xp:8,hint:`분모가 같으면 분자끼리 빼요! ${n1}-${n2}=${n1-n2}`};
+  return{typeLabel:'같은 분모 뺄셈',question:`${frac(n1,d)} - ${frac(n2,d)} = ?`,answer:ans,coins:ri(1,2),xp:8,hint:`분모가 같으면 분자끼리 빼요! ${n1}-${n2}=${n1-n2}`};
 }
 function buildLCDAdd(){
   let{d1,d2,l}=getLCD(pick(DENS_PAIR_FRIENDLY),pick(DENS_PAIR_FRIENDLY));
   while(d1===d2){d2=pick(DENS_PAIR_FRIENDLY);}
   const n1=ri(1,d1-1);const n2=ri(1,d2-1);
   const ansN=n1*(l/d1)+n2*(l/d2);const ans=simplify(ansN,l);
-  return{typeLabel:'통분 덧셈',question:`${frac(n1,d1)} + ${frac(n2,d2)} = ?`,answer:ans,coins:ri(30,50),xp:20,hint:`공통분모는 ${l}이에요. 통분 후 더해요!`};
+  return{typeLabel:'통분 덧셈',question:`${frac(n1,d1)} + ${frac(n2,d2)} = ?`,answer:ans,coins:ri(3,5),xp:20,hint:`공통분모는 ${l}이에요. 통분 후 더해요!`};
 }
 function buildLCDSub(){
   let{d1,d2,l}=getLCD(pick(DENS_PAIR_FRIENDLY),pick(DENS_PAIR_FRIENDLY));
   while(d1===d2){d2=pick(DENS_PAIR_FRIENDLY);}
-  let n1=ri(1,d1),n2=ri(1,d2),tries=0;
-  while(n1*(l/d1)<=n2*(l/d2)&&tries<15){n1=ri(1,d1);n2=ri(1,d2);tries++;}
+  // 반드시 진분수(n < d) 사용
+  let n1=ri(1,d1-1),n2=ri(1,d2-1),tries=0;
+  while(n1*(l/d1)<=n2*(l/d2)&&tries<20){n1=ri(1,d1-1);n2=ri(1,d2-1);tries++;}
   if(n1*(l/d1)<=n2*(l/d2)){const t=n1;n1=n2;n2=t;const td=d1;d1=d2;d2=td;}
   const ansN=n1*(l/d1)-n2*(l/d2);const ans=simplify(ansN,l);
-  return{typeLabel:'통분 뺄셈',question:`${frac(n1,d1)} - ${frac(n2,d2)} = ?`,answer:ans,coins:ri(30,50),xp:20,hint:`공통분모는 ${l}이에요. 통분 후 빼요!`};
+  return{typeLabel:'통분 뺄셈',question:`${frac(n1,d1)} - ${frac(n2,d2)} = ?`,answer:ans,coins:ri(3,5),xp:20,hint:`공통분모는 ${l}이에요. 통분 후 빼요!`};
 }
 function buildMixedAdd(){
-  const d=pick([2,3,4,5,6,8]);const w1=ri(1,4);const n1=ri(1,d-1);const w2=ri(1,3);const n2=ri(1,d-1);
+  const d=pick([3,4,5,6,8]);const w1=ri(1,4);const n1=ri(1,d-1);const w2=ri(1,3);const n2=ri(1,d-1);
   const totalN=(w1*d+n1)+(w2*d+n2);const raw=simplify(totalN,d);
   const whole=Math.floor(raw.n/raw.d);const rem=raw.n%raw.d;
-  return{typeLabel:'대분수 덧셈',question:`${frac(n1,d,w1)} + ${frac(n2,d,w2)} = ?`,answer:{whole,n:rem,d:raw.d},isMixed:true,coins:ri(50,70),xp:28,hint:`자연수는 자연수끼리, 분수는 분수끼리 더해요!`};
+  return{typeLabel:'대분수 덧셈',question:`${frac(n1,d,w1)} + ${frac(n2,d,w2)} = ?`,answer:{whole,n:rem,d:raw.d},isMixed:true,coins:ri(5,7),xp:28,hint:`자연수는 자연수끼리, 분수는 분수끼리 더해요!`};
 }
 function buildMixedSub(){
-  const d=pick([2,3,4,5,6,8]);let w1=ri(2,6),w2=ri(1,w1-1),n1=ri(1,d-1),n2=ri(1,d-1);
-  let totalN1=w1*d+n1,totalN2=w2*d+n2;
-  if(totalN1<totalN2){const t=totalN1;totalN1=totalN2;totalN2=t;}
+  const d=pick([3,4,5,6,8]);const w1=ri(2,6);const w2=ri(1,w1-1);const n1=ri(1,d-1);const n2=ri(1,d-1);
+  // w1>w2 이므로 항상 w1*d+n1 > w2*d+n2
+  const totalN1=w1*d+n1;const totalN2=w2*d+n2;
   const raw=simplify(totalN1-totalN2,d);
   const whole=Math.floor(raw.n/raw.d);const rem=raw.n%raw.d;
-  return{typeLabel:'대분수 뺄셈',question:`${frac(n1,d,w1)} - ${frac(n2,d,w2)} = ?`,answer:{whole,n:rem,d:raw.d},isMixed:true,coins:ri(60,80),xp:32,hint:`분수 부분이 모자라면 자연수에서 1을 빌려와요!`};
+  return{typeLabel:'대분수 뺄셈',question:`${frac(n1,d,w1)} - ${frac(n2,d,w2)} = ?`,answer:{whole,n:rem,d:raw.d},isMixed:true,coins:ri(6,8),xp:32,hint:`분수 부분이 모자라면 자연수에서 1을 빌려와요!`};
 }
 
 const WORD_TMPL=[
@@ -673,19 +719,29 @@ const WORD_SUB_TMPL=[
 function buildWordAdd(){
   let{d1,d2,l}=getLCD(pick(DENS_PAIR_FRIENDLY),pick(DENS_PAIR_FRIENDLY));
   while(d1===d2){d2=pick(DENS_PAIR_FRIENDLY);}
+  // 반드시 진분수: n1 < d1, n2 < d2
   const n1=ri(1,d1-1);const n2=ri(1,d2-1);
   const ansN=n1*(l/d1)+n2*(l/d2);const ans=simplify(ansN,l);
   const tmpl=pick(WORD_TMPL);
-  return{typeLabel:'서술형 덧셈',question:tmpl(fracStr(n1,d1),fracStr(n2,d2)),isWord:true,answer:ans,coins:ri(80,150),xp:45,hint:`두 분수를 통분(공통분모:${l})한 후 더해요!`};
+  return{typeLabel:'서술형 덧셈',question:tmpl(fracStr(n1,d1),fracStr(n2,d2)),isWord:true,answer:ans,coins:ri(8,15),xp:45,hint:`두 분수를 통분(공통분모:${l})한 후 더해요!`};
 }
 function buildWordSub(){
-  let{d1,d2,l}=getLCD(pick(DENS_PAIR_FRIENDLY),pick(DENS_PAIR_FRIENDLY));
-  while(d1===d2){d2=pick(DENS_PAIR_FRIENDLY);}
-  let n1=ri(2,d1),n2=ri(1,d2-1),tries=0;
-  while(n1*(l/d1)<=n2*(l/d2)&&tries<15){n1=ri(2,d1);n2=ri(1,d2);tries++;}
-  const ansN=Math.abs(n1*(l/d1)-n2*(l/d2));const ans=simplify(ansN,l);
+  // 분모가 다른 두 진분수의 뺄셈 (n < d 반드시 보장)
+  let d1=pick(DENS_PAIR_FRIENDLY.filter(d=>d>=3));
+  let d2=pick(DENS_PAIR_FRIENDLY.filter(d=>d>=3&&d!==d1));
+  let l=lcm(d1,d2);let tries=0;
+  while(l>36&&tries<10){
+    d1=pick(DENS_PAIR_FRIENDLY.filter(d=>d>=3));
+    d2=pick(DENS_PAIR_FRIENDLY.filter(d=>d>=3&&d!==d1));
+    l=lcm(d1,d2);tries++;
+  }
+  // 첫 번째 분수가 더 크도록 보장, 둘 다 진분수
+  let n1=ri(1,d1-1),n2=ri(1,d2-1);tries=0;
+  while(n1*(l/d1)<=n2*(l/d2)&&tries<25){n1=ri(1,d1-1);n2=ri(1,d2-1);tries++;}
+  if(n1*(l/d1)<=n2*(l/d2)){n1=d1-1;n2=1;} // fallback: 분자 최대 vs 최소
+  const ansN=n1*(l/d1)-n2*(l/d2);const ans=simplify(ansN,l);
   const tmpl=pick(WORD_SUB_TMPL);
-  return{typeLabel:'서술형 뺄셈',question:tmpl(fracStr(n1,d1),fracStr(n2,d2)),isWord:true,answer:ans,coins:ri(80,150),xp:45,hint:`두 분수를 통분(공통분모:${l})한 후 빼요!`};
+  return{typeLabel:'서술형 뺄셈',question:tmpl(fracStr(n1,d1),fracStr(n2,d2)),isWord:true,answer:ans,coins:ri(8,15),xp:45,hint:`두 분수를 통분(공통분모:${l})한 후 빼요!`};
 }
 
 function generateProblem(diff){
@@ -774,7 +830,7 @@ function addXP(n){
 }
 function levelUp(){
   S.player.level++;S.player.xpNeeded=Math.floor(100*Math.pow(1.4,S.player.level-1));
-  const bonus=S.player.level*50;addCoins(bonus);
+  const bonus=S.player.level*10;addCoins(bonus);
   sfx('levelup');
   const {x,y}=getCenterXY();burst(x,y,20,['🌟','⭐','✨','🎉','🎊']);
   document.getElementById('levelup-num').textContent=`Lv.${S.player.level}`;
@@ -1076,6 +1132,56 @@ function renderMainRoomItems(){
 function saveRoom(){
   saveGame();applyRoomTheme();renderMainRoomItems();
   const {x,y}=getCenterXY();floatText('💾 저장됨!',x,y,'var(--green)');sfx('coin');
+}
+
+// ─── CSS 배경→Canvas 변환 헬퍼 ───
+function drawCSSBg(ctx,css,x,y,w,h){
+  if(css.includes('linear-gradient')){
+    const colors=[];const re=/#[0-9a-fA-F]{3,6}|rgba?\([^)]+\)/g;let m;
+    while((m=re.exec(css))!==null)colors.push(m[0]);
+    if(!colors.length){ctx.fillStyle='#888';ctx.fillRect(x,y,w,h);return;}
+    const horiz=css.includes('90deg');
+    const grd=ctx.createLinearGradient(horiz?x:x,horiz?y:y,horiz?x+w:x,horiz?y:y+h);
+    colors.forEach((c,i)=>grd.addColorStop(i/Math.max(1,colors.length-1),c));
+    ctx.fillStyle=grd;
+  }else{ctx.fillStyle=css;}
+  ctx.fillRect(x,y,w,h);
+}
+
+function downloadRoom(){
+  const room=document.getElementById('deco-room');
+  const rect=room.getBoundingClientRect();
+  const W=Math.floor(rect.width),H=Math.floor(rect.height);
+  const canvas=document.createElement('canvas');
+  const scale=2;canvas.width=W*scale;canvas.height=H*scale;
+  const ctx=canvas.getContext('2d');ctx.scale(scale,scale);
+  // 벽
+  const wItem=WALLPAPERS[S.room.wallpaper]||WALLPAPERS.w_default;
+  const wallH=Math.floor(H*0.78);
+  drawCSSBg(ctx,wItem.css,0,0,W,wallH);
+  // 바닥
+  const fItem=FLOORS[S.room.floor]||FLOORS.f_default;
+  drawCSSBg(ctx,fItem.css,0,wallH,W,H-wallH);
+  // 바닥선
+  ctx.strokeStyle='rgba(0,0,0,0.35)';ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(0,wallH);ctx.lineTo(W,wallH);ctx.stroke();
+  // 아이템 이모지
+  const fs=Math.max(18,Math.floor(W*0.055));
+  ctx.font=`${fs}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.shadowColor='rgba(0,0,0,0.4)';ctx.shadowBlur=4;
+  S.room.placed.forEach(p=>{
+    const item=ALL_ITEMS[p.id];if(!item)return;
+    ctx.fillText(item.emoji||'📦',W*p.x/100,H*p.y/100);
+  });
+  ctx.shadowBlur=0;
+  // 워터마크
+  ctx.font=`bold ${Math.floor(W*0.024)}px sans-serif`;
+  ctx.fillStyle='rgba(255,255,255,0.55)';ctx.textAlign='right';
+  ctx.fillText(`${S.player.name}의 방 ✦ MathCraft`,W-8,H-8);
+  // 다운로드
+  const a=document.createElement('a');
+  a.download=`${S.player.name}_방꾸미기.png`;a.href=canvas.toDataURL('image/png');a.click();
+  const{x,y}=getCenterXY();floatText('📸 사진 저장됨!',x,y,'var(--green)');sfx('coin');
 }
 function clearRoom(){
   if(!confirm('방의 모든 아이템을 삭제할까요?'))return;
