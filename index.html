@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>MathCraft 🧱</title>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Black+Han+Sans&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0d1a;--bg2:#13132a;--bg3:#1a1a35;--card:#1e1e3c;--border:#2a2a55;
+  --text:#e8e8ff;--text2:#8888bb;--primary:#6c63ff;--primary2:#5a52e0;
+  --gold:#ffd700;--gold2:#ffb800;--green:#4caf50;--red:#f44336;
+  --rare:#2196f3;--legendary:#ff6b35;--radius:14px;--trans:all .3s ease;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;font-family:'Jua','Apple SD Gothic Neo',sans-serif;background:var(--bg);color:var(--text);user-select:none;}
+
+/* ── SCREENS ── */
+.screen{position:fixed;inset:0;display:none;flex-direction:column;overflow:hidden;}
+.screen.active{display:flex;}
+
+/* ── START SCREEN ── */
+#s-start{background:linear-gradient(135deg,#0d0d1a 0%,#1a0a2e 50%,#0a1a2e 100%);align-items:center;justify-content:center;gap:20px;}
+.start-stars{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+.star{position:absolute;border-radius:50%;background:#fff;animation:twinkle 2s infinite alternate;}
+@keyframes twinkle{0%{opacity:.2;transform:scale(1);}100%{opacity:1;transform:scale(1.3);}}
+.start-logo{text-align:center;animation:logoFloat 3s ease-in-out infinite;}
+@keyframes logoFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+.logo-emoji{font-size:72px;display:block;margin-bottom:8px;}
+.logo-title{font-family:'Black Han Sans',sans-serif;font-size:42px;background:linear-gradient(135deg,#ffd700,#ff6b35,#6c63ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:2px;}
+.logo-sub{font-size:16px;color:#8888bb;margin-top:4px;}
+.avatar-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:100%;max-width:420px;}
+.avatar-btn{background:var(--card);border:3px solid var(--border);border-radius:var(--radius);padding:16px 8px;font-size:36px;cursor:pointer;transition:var(--trans);text-align:center;}
+.avatar-btn:hover,.avatar-btn.selected{border-color:var(--primary);background:var(--bg3);transform:scale(1.05);box-shadow:0 0 20px rgba(108,99,255,.4);}
+.avatar-label{font-size:11px;margin-top:4px;color:var(--text2);}
+.start-card{background:var(--card);border:2px solid var(--border);border-radius:var(--radius);padding:24px;width:100%;max-width:420px;display:flex;flex-direction:column;gap:14px;}
+.start-card h3{font-size:15px;color:var(--text2);text-align:center;}
+.name-input{background:var(--bg2);border:2px solid var(--border);border-radius:10px;padding:14px 16px;color:var(--text);font-family:inherit;font-size:18px;width:100%;outline:none;transition:var(--trans);}
+.name-input:focus{border-color:var(--primary);}
+.btn-start{background:linear-gradient(135deg,var(--primary),#8b5cf6);border:none;border-radius:var(--radius);padding:16px;color:#fff;font-family:inherit;font-size:20px;cursor:pointer;transition:var(--trans);letter-spacing:1px;}
+.btn-start:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(108,99,255,.5);}
+.btn-start:active{transform:translateY(0);}
+
+/* ── GAME SCREEN ── */
+#s-game{background:var(--bg);}
+.game-header{background:var(--bg2);border-bottom:2px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:12px;flex-shrink:0;z-index:100;}
+.player-info{display:flex;align-items:center;gap:8px;flex:1;}
+.player-avatar{font-size:28px;background:var(--bg3);border-radius:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:2px solid var(--primary);}
+.player-details{display:flex;flex-direction:column;gap:2px;}
+.player-name{font-size:15px;font-weight:bold;}
+.level-badge{background:var(--primary);color:#fff;border-radius:8px;padding:2px 8px;font-size:12px;}
+.xp-bar-wrap{flex:1;max-width:180px;}
+.xp-label{font-size:11px;color:var(--text2);margin-bottom:3px;display:flex;justify-content:space-between;}
+.xp-bar{background:var(--bg3);border-radius:99px;height:8px;overflow:hidden;border:1px solid var(--border);}
+.xp-fill{background:linear-gradient(90deg,var(--primary),#8b5cf6);height:100%;border-radius:99px;transition:width .5s ease;}
+.coin-display{background:var(--bg3);border:2px solid var(--gold2);border-radius:var(--radius);padding:8px 14px;display:flex;align-items:center;gap:6px;font-size:18px;font-weight:bold;color:var(--gold);}
+.daily-btn{background:var(--bg3);border:2px solid var(--green);border-radius:10px;padding:8px 12px;font-size:20px;cursor:pointer;transition:var(--trans);position:relative;}
+.daily-btn:hover{background:rgba(76,175,80,.2);}
+.daily-dot{position:absolute;top:-3px;right:-3px;width:10px;height:10px;background:var(--red);border-radius:50%;border:2px solid var(--bg2);display:none;}
+.daily-dot.show{display:block;}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav{background:var(--bg2);border-top:2px solid var(--border);display:flex;flex-shrink:0;}
+.nav-btn{flex:1;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:none;color:var(--text2);cursor:pointer;font-family:inherit;font-size:10px;transition:var(--trans);border-top:3px solid transparent;}
+.nav-btn .nav-icon{font-size:22px;}
+.nav-btn.active{color:var(--primary);border-top-color:var(--primary);}
+.nav-btn:hover{color:var(--text);}
+
+/* ── VIEWS ── */
+.view{display:none;flex:1;overflow-y:auto;overflow-x:hidden;}
+.view.active{display:flex;flex-direction:column;}
+
+/* ── MAIN VIEW ── */
+#v-main{padding:16px;gap:16px;}
+.room-container{background:var(--card);border:2px solid var(--border);border-radius:var(--radius);overflow:hidden;position:relative;aspect-ratio:16/9;flex-shrink:0;}
+.room-wall{position:absolute;inset:0 0 22% 0;transition:background .5s;}
+.room-floor{position:absolute;bottom:0;left:0;right:0;height:22%;transition:background .5s;border-top:3px solid rgba(0,0,0,.3);}
+.room-items{position:absolute;inset:0;pointer-events:none;}
+.room-item{position:absolute;font-size:clamp(24px,4vw,42px);transform:translate(-50%,-50%);cursor:pointer;pointer-events:all;transition:transform .2s;filter:drop-shadow(2px 2px 4px rgba(0,0,0,.5));}
+.room-item:hover{transform:translate(-50%,-50%) scale(1.15);}
+.room-empty-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.2);font-size:14px;pointer-events:none;}
+.missions-panel{background:var(--card);border:2px solid var(--border);border-radius:var(--radius);padding:16px;}
+.panel-title{font-size:16px;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.mission-list{display:flex;flex-direction:column;gap:8px;}
+.mission-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg2);border-radius:10px;border:1px solid var(--border);}
+.mission-icon{font-size:20px;}
+.mission-info{flex:1;}
+.mission-name{font-size:13px;}
+.mission-prog{font-size:11px;color:var(--text2);margin-top:2px;}
+.mission-bar{height:5px;background:var(--bg3);border-radius:99px;margin-top:4px;overflow:hidden;}
+.mission-bar-fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--green));border-radius:99px;transition:width .4s ease;}
+.mission-reward{font-size:12px;color:var(--gold);font-weight:bold;}
+.mission-done{font-size:20px;}
+
+/* ── QUIZ VIEW ── */
+#v-quiz{padding:16px;gap:14px;align-items:stretch;}
+.quiz-top{display:flex;align-items:center;gap:12px;flex-shrink:0;}
+.combo-badge{background:linear-gradient(135deg,#ff6b35,#ff8c42);border-radius:var(--radius);padding:6px 14px;font-size:13px;font-weight:bold;min-width:80px;text-align:center;transition:transform .2s;}
+.combo-badge.pulse{animation:comboPulse .3s ease;}
+@keyframes comboPulse{0%{transform:scale(1);}50%{transform:scale(1.3);}100%{transform:scale(1);};}
+.timer-bar{flex:1;height:12px;background:var(--bg3);border-radius:99px;overflow:hidden;border:1px solid var(--border);}
+.timer-fill{height:100%;border-radius:99px;transition:width .1s linear,background .5s;}
+.timer-num{font-size:14px;font-weight:bold;min-width:28px;text-align:right;}
+.difficulty-selector{display:flex;gap:8px;flex-wrap:wrap;flex-shrink:0;}
+.diff-btn{flex:1;min-width:60px;padding:8px;background:var(--bg3);border:2px solid var(--border);border-radius:10px;color:var(--text2);cursor:pointer;font-family:inherit;font-size:12px;transition:var(--trans);text-align:center;}
+.diff-btn.active{border-color:var(--primary);color:var(--primary);background:rgba(108,99,255,.15);}
+.diff-btn:hover{border-color:var(--text2);}
+.problem-card{background:var(--card);border:2px solid var(--border);border-radius:var(--radius);padding:24px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;position:relative;overflow:hidden;min-height:180px;}
+.problem-card.correct{border-color:var(--green);animation:correctFlash .4s ease;}
+.problem-card.wrong{border-color:var(--red);animation:wrongShake .4s ease;}
+@keyframes correctFlash{0%{background:rgba(76,175,80,.3);}100%{background:var(--card);}}
+@keyframes wrongShake{0%,100%{transform:translateX(0);}25%{transform:translateX(-8px);}75%{transform:translateX(8px);}}
+.problem-type-tag{position:absolute;top:12px;right:12px;background:var(--bg3);border-radius:8px;padding:4px 10px;font-size:11px;color:var(--text2);}
+.problem-reward-tag{position:absolute;top:12px;left:12px;background:rgba(255,215,0,.15);border:1px solid var(--gold2);border-radius:8px;padding:4px 10px;font-size:12px;color:var(--gold);}
+.problem-text{font-size:clamp(22px,5vw,36px);text-align:center;line-height:1.8;}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px;line-height:1.1;}
+.frac .top{border-bottom:3px solid currentColor;padding:2px 8px;font-weight:bold;}
+.frac .bot{padding:2px 8px;font-weight:bold;}
+.whole-num{font-size:1em;margin-right:2px;vertical-align:middle;}
+.word-problem{font-size:clamp(14px,3vw,18px);text-align:center;line-height:1.8;padding:0 8px;}
+.answer-section{display:flex;flex-direction:column;gap:12px;width:100%;max-width:480px;flex-shrink:0;}
+.answer-row{display:flex;align-items:center;gap:8px;justify-content:center;}
+.answer-label{font-size:12px;color:var(--text2);min-width:40px;text-align:right;}
+.ans-input{background:var(--bg2);border:2px solid var(--border);border-radius:10px;padding:12px;color:var(--text);font-family:inherit;font-size:22px;width:80px;text-align:center;outline:none;transition:var(--trans);}
+.ans-input:focus{border-color:var(--primary);}
+.frac-divider{font-size:24px;color:var(--text2);}
+.ans-sep{font-size:20px;color:var(--text2);padding:0 4px;}
+.btn-submit{background:linear-gradient(135deg,var(--primary),#8b5cf6);border:none;border-radius:var(--radius);padding:16px;color:#fff;font-family:inherit;font-size:18px;cursor:pointer;transition:var(--trans);width:100%;}
+.btn-submit:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(108,99,255,.4);}
+.hint-text{font-size:13px;color:var(--text2);text-align:center;background:var(--bg2);border-radius:10px;padding:10px;display:none;flex-shrink:0;}
+.hint-text.show{display:block;}
+.feedback-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(32px,8vw,56px);pointer-events:none;opacity:0;transition:opacity .3s;}
+.feedback-overlay.show{opacity:1;}
+
+/* ── SHOP VIEW ── */
+#v-shop{padding:16px;gap:14px;}
+.shop-cats{display:flex;gap:8px;overflow-x:auto;flex-shrink:0;padding-bottom:4px;}
+.shop-cats::-webkit-scrollbar{display:none;}
+.cat-btn{white-space:nowrap;padding:8px 16px;background:var(--bg3);border:2px solid var(--border);border-radius:99px;color:var(--text2);cursor:pointer;font-family:inherit;font-size:13px;transition:var(--trans);}
+.cat-btn.active{border-color:var(--primary);color:var(--primary);background:rgba(108,99,255,.15);}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;}
+.shop-item{background:var(--card);border:2px solid var(--border);border-radius:var(--radius);padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;transition:var(--trans);position:relative;}
+.shop-item:hover{transform:translateY(-3px);border-color:var(--primary);}
+.shop-item.owned{border-color:var(--green);opacity:.7;}
+.shop-item.cant-afford{opacity:.5;}
+.item-emoji{font-size:36px;}
+.item-name{font-size:13px;font-weight:bold;text-align:center;}
+.item-desc{font-size:10px;color:var(--text2);text-align:center;}
+.item-price{display:flex;align-items:center;gap:4px;font-size:14px;color:var(--gold);font-weight:bold;}
+.rarity-badge{position:absolute;top:8px;right:8px;border-radius:6px;padding:2px 6px;font-size:10px;font-weight:bold;}
+.rarity-common{background:rgba(136,136,136,.3);color:#aaa;border:1px solid #555;}
+.rarity-rare{background:rgba(33,150,243,.3);color:#64b5f6;border:1px solid #2196f3;}
+.rarity-legendary{background:rgba(255,107,53,.3);color:#ff8a65;border:1px solid #ff6b35;animation:legendaryGlow 2s infinite alternate;}
+@keyframes legendaryGlow{0%{box-shadow:none;}100%{box-shadow:0 0 8px rgba(255,107,53,.6);}}
+.owned-badge{background:rgba(76,175,80,.3);color:var(--green);border:1px solid var(--green);font-size:10px;padding:2px 6px;border-radius:6px;}
+
+/* ── DECORATE VIEW ── */
+#v-decorate{flex-direction:row;overflow:hidden;}
+.deco-sidebar{width:140px;background:var(--bg2);border-right:2px solid var(--border);overflow-y:auto;flex-shrink:0;display:flex;flex-direction:column;gap:4px;padding:8px;}
+.deco-sidebar::-webkit-scrollbar{width:4px;}
+.deco-sidebar::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px;}
+.deco-cat-title{font-size:10px;color:var(--text2);padding:6px 4px 2px;text-transform:uppercase;letter-spacing:1px;}
+.deco-item{background:var(--bg3);border:2px solid var(--border);border-radius:10px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;transition:var(--trans);}
+.deco-item:hover{border-color:var(--text2);}
+.deco-item.selected{border-color:var(--primary);background:rgba(108,99,255,.2);}
+.deco-item-emoji{font-size:24px;}
+.deco-item-name{font-size:9px;text-align:center;color:var(--text2);}
+.deco-room-area{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.deco-room-wrap{flex:1;padding:12px;display:flex;flex-direction:column;gap:8px;}
+.deco-hint{font-size:12px;color:var(--text2);text-align:center;flex-shrink:0;}
+.deco-room{flex:1;position:relative;border-radius:var(--radius);overflow:hidden;border:2px solid var(--border);}
+.deco-wall{position:absolute;inset:0 0 22% 0;transition:background .5s;}
+.deco-floor{position:absolute;bottom:0;left:0;right:0;height:22%;transition:background .5s;border-top:3px solid rgba(0,0,0,.3);}
+.deco-items-layer{position:absolute;inset:0;}
+.deco-placed-item{position:absolute;font-size:clamp(24px,4vw,40px);transform:translate(-50%,-50%);cursor:pointer;transition:transform .2s;filter:drop-shadow(2px 2px 4px rgba(0,0,0,.5));}
+.deco-placed-item:hover{transform:translate(-50%,-50%) scale(1.2);}
+.deco-room.placing{cursor:crosshair;}
+.deco-room.placing::after{content:'여기에 배치!';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.15);font-size:14px;pointer-events:none;}
+.deco-controls{display:flex;gap:8px;padding:0 12px 12px;flex-shrink:0;}
+.deco-ctrl-btn{flex:1;padding:10px;background:var(--bg3);border:2px solid var(--border);border-radius:10px;color:var(--text);cursor:pointer;font-family:inherit;font-size:12px;transition:var(--trans);}
+.deco-ctrl-btn:hover{border-color:var(--primary);}
+.deco-ctrl-btn.danger:hover{border-color:var(--red);}
+
+/* ── MODALS ── */
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;}
+.modal-backdrop.show{display:flex;}
+.modal{background:var(--card);border:2px solid var(--border);border-radius:var(--radius);padding:28px;max-width:400px;width:100%;text-align:center;position:relative;animation:modalIn .3s ease;}
+@keyframes modalIn{0%{transform:scale(.8);opacity:0;}100%{transform:scale(1);opacity:1;}}
+.modal-close{position:absolute;top:12px;right:12px;background:var(--bg3);border:none;border-radius:8px;width:32px;height:32px;color:var(--text);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;}
+.modal-icon{font-size:56px;margin-bottom:12px;display:block;}
+.modal-title{font-family:'Black Han Sans',sans-serif;font-size:24px;margin-bottom:8px;}
+.modal-body{color:var(--text2);font-size:14px;margin-bottom:20px;line-height:1.6;}
+.reward-row{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;margin-bottom:16px;}
+.reward-chip{background:var(--bg2);border:2px solid var(--border);border-radius:99px;padding:8px 20px;display:flex;align-items:center;gap:6px;font-size:16px;font-weight:bold;}
+.reward-chip.gold{border-color:var(--gold2);color:var(--gold);}
+.reward-chip.xp{border-color:var(--primary);color:var(--primary);}
+.modal-btn{background:linear-gradient(135deg,var(--primary),#8b5cf6);border:none;border-radius:var(--radius);padding:14px 32px;color:#fff;font-family:inherit;font-size:16px;cursor:pointer;transition:var(--trans);}
+.modal-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(108,99,255,.4);}
+.item-reveal{background:var(--bg2);border-radius:var(--radius);padding:20px;margin-bottom:16px;display:flex;flex-direction:column;align-items:center;gap:8px;}
+.reveal-emoji{font-size:52px;animation:revealBounce .5s ease;}
+@keyframes revealBounce{0%{transform:scale(0) rotate(-30deg);}60%{transform:scale(1.2) rotate(5deg);}100%{transform:scale(1) rotate(0);}}
+.reveal-rarity{font-size:12px;font-weight:bold;padding:4px 12px;border-radius:99px;}
+.chest-animation{font-size:72px;margin-bottom:16px;animation:chestShake 2s ease;display:inline-block;}
+@keyframes chestShake{0%,100%{transform:rotate(0);}20%{transform:rotate(-10deg);}40%{transform:rotate(10deg);}60%{transform:rotate(-6deg);}80%{transform:rotate(6deg);}}
+.achievement-badge{background:linear-gradient(135deg,#ffd700,#ff8c42);border-radius:var(--radius);padding:16px;margin-bottom:16px;display:inline-block;}
+
+/* ── PARTICLES ── */
+#particles{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden;}
+.particle{position:absolute;pointer-events:none;animation:particleFly 1.2s ease forwards;}
+@keyframes particleFly{0%{opacity:1;transform:translate(0,0) scale(1);}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(0);}}
+.float-text{position:absolute;pointer-events:none;font-weight:bold;animation:floatUp 1s ease forwards;z-index:9999;}
+@keyframes floatUp{0%{opacity:1;transform:translateY(0);}100%{opacity:0;transform:translateY(-60px);}}
+
+/* ── SCROLLBARS ── */
+.view::-webkit-scrollbar{width:4px;}
+.view::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px;}
+
+/* ── LEVEL UP MODAL ── */
+.levelup-stars{display:flex;justify-content:center;gap:4px;font-size:24px;margin-bottom:12px;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:480px){
+  .logo-title{font-size:32px;}
+  .logo-emoji{font-size:56px;}
+  .avatar-grid{grid-template-columns:repeat(4,1fr);}
+  .shop-grid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));}
+  .deco-sidebar{width:110px;}
+}
+@media(min-width:768px){
+  #s-start{flex-direction:row;gap:40px;}
+  .start-logo{order:2;}
+}
+
+/* ── UTILS ── */
+.hidden{display:none!important;}
+.shake{animation:wrongShake .4s ease!important;}
+.spin{animation:spin 1s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+</style>
+</head>
+<body>
+
+<!-- PARTICLES LAYER -->
+<div id="particles"></div>
+
+<!-- ═══════════════════════════════════════
+     START SCREEN
+═══════════════════════════════════════ -->
+<div id="s-start" class="screen active">
+  <div class="start-stars" id="stars"></div>
+  <div class="start-logo">
+    <span class="logo-emoji">🧱</span>
+    <div class="logo-title">MathCraft</div>
+    <div class="logo-sub">분수 탐험 · 나만의 방 꾸미기</div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:16px;width:100%;max-width:420px;padding:0 16px;">
+    <div class="start-card">
+      <h3>캐릭터 선택</h3>
+      <div class="avatar-grid" id="avatar-grid"></div>
+    </div>
+    <div class="start-card">
+      <h3>닉네임을 입력하세요</h3>
+      <input class="name-input" id="name-input" type="text" placeholder="예) 수학왕 민수" maxlength="10">
+      <button class="btn-start" onclick="startGame()">🚀 게임 시작!</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     GAME SCREEN
+═══════════════════════════════════════ -->
+<div id="s-game" class="screen">
+  <!-- Header -->
+  <div class="game-header">
+    <div class="player-info">
+      <div class="player-avatar" id="hdr-avatar">🧙</div>
+      <div class="player-details">
+        <div class="player-name" id="hdr-name">플레이어</div>
+        <span class="level-badge" id="hdr-level">Lv.1</span>
+      </div>
+    </div>
+    <div class="xp-bar-wrap">
+      <div class="xp-label"><span>경험치</span><span id="hdr-xp-label">0/100</span></div>
+      <div class="xp-bar"><div class="xp-fill" id="hdr-xp-fill" style="width:0%"></div></div>
+    </div>
+    <div class="coin-display"><span>💰</span><span id="hdr-coins">0</span></div>
+    <button class="daily-btn" id="daily-btn" onclick="showDailyModal()" title="일일 보상">🎁<div class="daily-dot" id="daily-dot"></div></button>
+  </div>
+
+  <!-- Views -->
+  <!-- MAIN -->
+  <div id="v-main" class="view active">
+    <div class="room-container" id="main-room">
+      <div class="room-wall" id="main-wall"></div>
+      <div class="room-floor" id="main-floor"></div>
+      <div class="room-items" id="main-items">
+        <div class="room-empty-hint" id="main-empty-hint">방을 꾸며보세요! 🏠</div>
+      </div>
+    </div>
+    <div class="missions-panel">
+      <div class="panel-title">📋 오늘의 미션</div>
+      <div class="mission-list" id="mission-list"></div>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="v-quiz" class="view">
+    <div class="quiz-top">
+      <div class="combo-badge" id="combo-badge">🔥 0 콤보</div>
+      <div class="timer-bar"><div class="timer-fill" id="timer-fill" style="width:100%;background:var(--green)"></div></div>
+      <div class="timer-num" id="timer-num">60</div>
+    </div>
+    <div class="difficulty-selector">
+      <button class="diff-btn active" data-diff="random" onclick="setDiff(this,'random')">🎲 랜덤</button>
+      <button class="diff-btn" data-diff="easy" onclick="setDiff(this,'easy')">🟢 쉬움</button>
+      <button class="diff-btn" data-diff="medium" onclick="setDiff(this,'medium')">🟡 보통</button>
+      <button class="diff-btn" data-diff="hard" onclick="setDiff(this,'hard')">🔴 어려움</button>
+      <button class="diff-btn" data-diff="word" onclick="setDiff(this,'word')">📖 서술형</button>
+    </div>
+    <div class="problem-card" id="problem-card">
+      <div class="problem-type-tag" id="prob-type-tag">유형</div>
+      <div class="problem-reward-tag" id="prob-reward-tag">💰 +?</div>
+      <div class="problem-text" id="prob-text"></div>
+      <div class="feedback-overlay" id="feedback-overlay"></div>
+    </div>
+    <div class="answer-section">
+      <div class="answer-row">
+        <span class="answer-label">정수</span>
+        <input class="ans-input" id="ans-whole" type="number" min="0" placeholder="0" style="width:70px;">
+        <span class="ans-sep" style="opacity:.3">+</span>
+        <input class="ans-input" id="ans-num" type="number" min="0" placeholder="분자">
+        <span class="frac-divider">/</span>
+        <input class="ans-input" id="ans-den" type="number" min="1" placeholder="분모">
+      </div>
+      <button class="btn-submit" onclick="submitAnswer()">✅ 정답 제출</button>
+    </div>
+    <div class="hint-text" id="hint-text"></div>
+  </div>
+
+  <!-- SHOP -->
+  <div id="v-shop" class="view">
+    <div class="shop-cats">
+      <button class="cat-btn active" onclick="filterShop(this,'all')">🛍️ 전체</button>
+      <button class="cat-btn" onclick="filterShop(this,'wallpaper')">🎨 벽지</button>
+      <button class="cat-btn" onclick="filterShop(this,'floor')">🌲 바닥</button>
+      <button class="cat-btn" onclick="filterShop(this,'furniture')">🛋️ 가구</button>
+      <button class="cat-btn" onclick="filterShop(this,'decoration')">🌿 장식</button>
+      <button class="cat-btn" onclick="filterShop(this,'pet')">🐾 펫</button>
+      <button class="cat-btn" onclick="filterShop(this,'box')">📦 상자</button>
+    </div>
+    <div class="shop-grid" id="shop-grid"></div>
+  </div>
+
+  <!-- DECORATE -->
+  <div id="v-decorate" class="view" style="flex-direction:row;">
+    <div class="deco-sidebar" id="deco-sidebar"></div>
+    <div class="deco-room-area">
+      <div class="deco-room-wrap">
+        <div class="deco-hint" id="deco-hint">아이템을 선택 후 방 안을 클릭하세요 👆</div>
+        <div class="deco-room" id="deco-room" onclick="decoRoomClick(event)">
+          <div class="deco-wall" id="deco-wall"></div>
+          <div class="deco-floor" id="deco-floor"></div>
+          <div class="deco-items-layer" id="deco-items-layer"></div>
+        </div>
+      </div>
+      <div class="deco-controls">
+        <button class="deco-ctrl-btn" onclick="clearRoom()">🗑️ 전체 삭제</button>
+        <button class="deco-ctrl-btn danger" onclick="saveRoom()">💾 저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <div class="bottom-nav">
+    <button class="nav-btn active" onclick="showView('main',this)" id="nav-main">
+      <span class="nav-icon">🏠</span><span>내 방</span>
+    </button>
+    <button class="nav-btn" onclick="startQuiz(this)" id="nav-quiz">
+      <span class="nav-icon">✏️</span><span>문제풀기</span>
+    </button>
+    <button class="nav-btn" onclick="showView('shop',this)" id="nav-shop">
+      <span class="nav-icon">🛍️</span><span>상점</span>
+    </button>
+    <button class="nav-btn" onclick="showView('decorate',this)" id="nav-deco">
+      <span class="nav-icon">🎨</span><span>꾸미기</span>
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     MODALS
+═══════════════════════════════════════ -->
+<!-- Reward Modal -->
+<div class="modal-backdrop" id="modal-reward">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-reward')">✕</button>
+    <span class="modal-icon" id="reward-icon">🎉</span>
+    <div class="modal-title" id="reward-title">정답!</div>
+    <div class="reward-row" id="reward-chips"></div>
+    <div class="modal-body" id="reward-body"></div>
+    <button class="modal-btn" onclick="closeModal('modal-reward')">계속하기 →</button>
+  </div>
+</div>
+
+<!-- Chest Modal -->
+<div class="modal-backdrop" id="modal-chest">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-chest')">✕</button>
+    <div class="chest-animation" id="chest-emoji">📦</div>
+    <div class="modal-title" id="chest-title">상자 개봉!</div>
+    <div class="item-reveal hidden" id="chest-reveal">
+      <div class="reveal-emoji" id="chest-item-emoji"></div>
+      <div id="chest-item-name" style="font-weight:bold;font-size:16px;"></div>
+      <div class="reveal-rarity" id="chest-item-rarity"></div>
+      <div id="chest-item-desc" style="font-size:12px;color:var(--text2);"></div>
+    </div>
+    <div class="modal-body" id="chest-body">상자를 열고 있어요...</div>
+    <button class="modal-btn" id="chest-open-btn" onclick="openChestReveal()">🎁 개봉!</button>
+  </div>
+</div>
+
+<!-- Achievement Modal -->
+<div class="modal-backdrop" id="modal-achievement">
+  <div class="modal">
+    <div class="achievement-badge">
+      <span style="font-size:40px;" id="ach-icon">🏆</span>
+    </div>
+    <div class="modal-title">업적 달성!</div>
+    <div style="font-size:18px;font-weight:bold;margin-bottom:8px;" id="ach-name"></div>
+    <div class="modal-body" id="ach-desc"></div>
+    <div class="reward-row">
+      <div class="reward-chip gold"><span>💰</span><span id="ach-reward"></span></div>
+    </div>
+    <button class="modal-btn" onclick="closeModal('modal-achievement')">멋져요! 🎊</button>
+  </div>
+</div>
+
+<!-- Level Up Modal -->
+<div class="modal-backdrop" id="modal-levelup">
+  <div class="modal">
+    <div class="levelup-stars">⭐⭐⭐</div>
+    <span class="modal-icon">🎉</span>
+    <div class="modal-title">레벨 업!</div>
+    <div style="font-size:32px;font-weight:bold;color:var(--gold);margin-bottom:8px;" id="levelup-num"></div>
+    <div class="modal-body" id="levelup-body"></div>
+    <div class="reward-row">
+      <div class="reward-chip gold">💰 <span id="levelup-coins"></span></div>
+    </div>
+    <button class="modal-btn" onclick="closeModal('modal-levelup')">계속 도전!</button>
+  </div>
+</div>
+
+<!-- Daily Modal -->
+<div class="modal-backdrop" id="modal-daily">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-daily')">✕</button>
+    <span class="modal-icon">📅</span>
+    <div class="modal-title">일일 보상</div>
+    <div class="modal-body" id="daily-body"></div>
+    <div class="reward-row" id="daily-chips"></div>
+    <button class="modal-btn" id="daily-claim-btn" onclick="claimDaily()">받기!</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// CONSTANTS & DATABASE
+// ═══════════════════════════════════════════════════════════
+const AVATARS = [
+  {emoji:'🧙',name:'마법사'},
+  {emoji:'🧝',name:'엘프'},
+  {emoji:'🦸',name:'영웅'},
+  {emoji:'🧚',name:'요정'},
+];
+
+const WALLPAPERS = {
+  w_default:{id:'w_default',name:'기본 흰 벽',type:'wallpaper',css:'#f5f0e8',price:0,rarity:'common',desc:'아늑한 기본 벽지'},
+  w_blue:{id:'w_blue',name:'하늘 벽지',type:'wallpaper',css:'#c8e6f9',price:50,rarity:'common',desc:'시원한 하늘색'},
+  w_green:{id:'w_green',name:'숲 벽지',type:'wallpaper',css:'#c8f0d0',price:50,rarity:'common',desc:'상쾌한 초록'},
+  w_pink:{id:'w_pink',name:'핑크 벽지',type:'wallpaper',css:'#fce4ec',price:60,rarity:'common',desc:'달콤한 핑크'},
+  w_brick:{id:'w_brick',name:'벽돌 벽',type:'wallpaper',css:'#c07850',price:80,rarity:'common',desc:'마인크래프트 벽돌'},
+  w_yellow:{id:'w_yellow',name:'노랑 벽지',type:'wallpaper',css:'#fff9c4',price:60,rarity:'common',desc:'화사한 노랑'},
+  w_star:{id:'w_star',name:'별빛 밤하늘',type:'wallpaper',css:'#1a1a4e',price:200,rarity:'rare',desc:'반짝이는 밤하늘'},
+  w_candy:{id:'w_candy',name:'캔디 벽지',type:'wallpaper',css:'linear-gradient(135deg,#fce4ec,#e1bee7)',price:180,rarity:'rare',desc:'달콤한 캔디 패턴'},
+  w_ocean:{id:'w_ocean',name:'심해 벽지',type:'wallpaper',css:'linear-gradient(180deg,#006064,#004d40)',price:250,rarity:'rare',desc:'신비로운 심해'},
+  w_dragon:{id:'w_dragon',name:'용의 궁전',type:'wallpaper',css:'linear-gradient(135deg,#4a0080,#1a0030)',price:500,rarity:'legendary',desc:'전설의 용이 사는 궁전'},
+};
+
+const FLOORS = {
+  f_default:{id:'f_default',name:'나무 마루',type:'floor',emoji:'🌲',css:'#8B6914',price:0,rarity:'common',desc:'따뜻한 나무 마루'},
+  f_carpet_blue:{id:'f_carpet_blue',name:'파란 카펫',type:'floor',emoji:'💙',css:'#1565C0',price:60,rarity:'common',desc:'폭신한 카펫'},
+  f_carpet_red:{id:'f_carpet_red',name:'빨간 카펫',type:'floor',emoji:'❤️',css:'#B71C1C',price:60,rarity:'common',desc:'화려한 빨간 카펫'},
+  f_tile:{id:'f_tile',name:'흰 타일',type:'floor',emoji:'⬜',css:'#e0e0e0',price:70,rarity:'common',desc:'깔끔한 흰 타일'},
+  f_grass:{id:'f_grass',name:'잔디 바닥',type:'floor',emoji:'🌿',css:'#388E3C',price:80,rarity:'common',desc:'싱그러운 잔디'},
+  f_marble:{id:'f_marble',name:'대리석',type:'floor',emoji:'🔷',css:'linear-gradient(45deg,#e0e0e0,#bdbdbd)',price:120,rarity:'rare',desc:'고급스러운 대리석'},
+  f_rainbow:{id:'f_rainbow',name:'무지개 바닥',type:'floor',emoji:'🌈',css:'linear-gradient(90deg,#f44336,#ff9800,#ffeb3b,#4caf50,#2196f3,#9c27b0)',price:280,rarity:'rare',desc:'화려한 무지개'},
+  f_gold:{id:'f_gold',name:'황금 바닥',type:'floor',emoji:'⭐',css:'linear-gradient(45deg,#ffd700,#ffb800,#ffd700)',price:600,rarity:'legendary',desc:'전설의 황금 바닥'},
+};
+
+const FURNITURES = {
+  bed:{id:'bed',name:'나무 침대',type:'furniture',emoji:'🛏️',price:80,rarity:'common',desc:'편안한 나무 침대'},
+  desk:{id:'desk',name:'공부 책상',type:'furniture',emoji:'🖥️',price:70,rarity:'common',desc:'공부 잘 되는 책상'},
+  bookshelf:{id:'bookshelf',name:'책장',type:'furniture',emoji:'📚',price:90,rarity:'common',desc:'지식이 가득한 책장'},
+  lamp:{id:'lamp',name:'스탠드',type:'furniture',emoji:'💡',price:50,rarity:'common',desc:'아늑한 스탠드'},
+  sofa:{id:'sofa',name:'소파',type:'furniture',emoji:'🛋️',price:120,rarity:'common',desc:'편안한 소파'},
+  piano:{id:'piano',name:'피아노',type:'furniture',emoji:'🎹',price:200,rarity:'rare',desc:'아름다운 피아노'},
+  telescope:{id:'telescope',name:'망원경',type:'furniture',emoji:'🔭',price:180,rarity:'rare',desc:'별을 보는 망원경'},
+  bed_magic:{id:'bed_magic',name:'마법 침대',type:'furniture',emoji:'🌙',price:350,rarity:'rare',desc:'꿈속에서 마법을!'},
+  throne:{id:'throne',name:'왕의 왕좌',type:'furniture',emoji:'👑',price:900,rarity:'legendary',desc:'나는 수학왕!'},
+};
+
+const DECORATIONS = {
+  plant:{id:'plant',name:'화분',type:'decoration',emoji:'🌿',price:30,rarity:'common',desc:'생기 있는 화분'},
+  flower:{id:'flower',name:'꽃',type:'decoration',emoji:'🌸',price:35,rarity:'common',desc:'예쁜 꽃'},
+  poster:{id:'poster',name:'포스터',type:'decoration',emoji:'🖼️',price:40,rarity:'common',desc:'멋진 포스터'},
+  clock:{id:'clock',name:'벽시계',type:'decoration',emoji:'🕐',price:50,rarity:'common',desc:'째깍째깍 벽시계'},
+  window:{id:'window',name:'창문',type:'decoration',emoji:'🌅',price:60,rarity:'common',desc:'햇살이 들어오는 창문'},
+  globe:{id:'globe',name:'지구본',type:'decoration',emoji:'🌍',price:70,rarity:'common',desc:'세계를 품은 지구본'},
+  trophy:{id:'trophy',name:'트로피',type:'decoration',emoji:'🏆',price:120,rarity:'rare',desc:'나는 수학왕!'},
+  rainbow_pot:{id:'rainbow_pot',name:'무지개 화분',type:'decoration',emoji:'🌈',price:160,rarity:'rare',desc:'색색의 무지개 화분'},
+  crystal:{id:'crystal',name:'크리스탈',type:'decoration',emoji:'💎',price:450,rarity:'legendary',desc:'신비로운 크리스탈'},
+};
+
+const PETS = {
+  cat:{id:'cat',name:'고양이',type:'pet',emoji:'🐱',price:200,rarity:'common',desc:'귀여운 고양이'},
+  dog:{id:'dog',name:'강아지',type:'pet',emoji:'🐶',price:200,rarity:'common',desc:'충성스러운 강아지'},
+  rabbit:{id:'rabbit',name:'토끼',type:'pet',emoji:'🐰',price:180,rarity:'common',desc:'폴짝폴짝 토끼'},
+  hamster:{id:'hamster',name:'햄스터',type:'pet',emoji:'🐹',price:150,rarity:'common',desc:'동글동글 햄스터'},
+  penguin:{id:'penguin',name:'펭귄',type:'pet',emoji:'🐧',price:240,rarity:'rare',desc:'귀여운 펭귄'},
+  fox:{id:'fox',name:'여우',type:'pet',emoji:'🦊',price:280,rarity:'rare',desc:'영리한 여우'},
+  dragon:{id:'dragon',name:'드래곤',type:'pet',emoji:'🐉',price:1200,rarity:'legendary',desc:'전설의 드래곤!'},
+  unicorn:{id:'unicorn',name:'유니콘',type:'pet',emoji:'🦄',price:1000,rarity:'legendary',desc:'신비로운 유니콘'},
+};
+
+const BOXES = {
+  box_common:{id:'box_common',name:'일반 상자',type:'box',emoji:'📦',price:100,rarity:'common',desc:'무엇이 들어있을까?'},
+  box_rare:{id:'box_rare',name:'희귀 상자',type:'box',emoji:'🎁',price:300,rarity:'rare',desc:'희귀 아이템 보장!'},
+  box_legendary:{id:'box_legendary',name:'전설 상자',type:'box',emoji:'✨',price:800,rarity:'legendary',desc:'전설 아이템을 노려라!'},
+};
+
+const ALL_ITEMS = {...WALLPAPERS,...FLOORS,...FURNITURES,...DECORATIONS,...PETS,...BOXES};
+
+const ACHIEVEMENTS = {
+  first_correct:{id:'first_correct',icon:'⭐',name:'첫 정답!',desc:'처음으로 문제를 맞혔어요',reward:30},
+  solved_10:{id:'solved_10',icon:'📝',name:'10문제 달성',desc:'10문제를 풀었어요',reward:50},
+  solved_50:{id:'solved_50',icon:'📖',name:'50문제 달성',desc:'50문제를 풀었어요',reward:150},
+  solved_100:{id:'solved_100',icon:'📚',name:'수학 박사',desc:'100문제를 풀었어요',reward:300},
+  combo_5:{id:'combo_5',icon:'🔥',name:'5콤보!',desc:'5연속 정답을 맞혔어요',reward:80},
+  combo_10:{id:'combo_10',icon:'💥',name:'10콤보!',desc:'10연속 정답을 맞혔어요',reward:200},
+  level_5:{id:'level_5',icon:'🌟',name:'레벨 5',desc:'레벨 5에 도달했어요',reward:100},
+  level_10:{id:'level_10',icon:'👑',name:'레벨 10',desc:'레벨 10에 도달했어요',reward:300},
+  have_pet:{id:'have_pet',icon:'🐾',name:'펫 입양',desc:'첫 번째 펫을 입양했어요',reward:50},
+  have_legendary:{id:'have_legendary',icon:'💎',name:'전설 수집가',desc:'전설 아이템을 획득했어요',reward:200},
+  decorate_5:{id:'decorate_5',icon:'🏠',name:'인테리어 입문',desc:'방에 5개 아이템을 배치했어요',reward:60},
+  word_master:{id:'word_master',icon:'📰',name:'서술형 마스터',desc:'서술형 문제 10개를 풀었어요',reward:120},
+};
+
+// ═══════════════════════════════════════════════════════════
+// GAME STATE
+// ═══════════════════════════════════════════════════════════
+let S = {
+  started:false,
+  player:{name:'플레이어',avatarIdx:0,level:1,xp:0,xpNeeded:100,coins:100,combo:0,bestCombo:0},
+  room:{wallpaper:'w_default',floor:'f_default',placed:[]},
+  owned:['w_default','f_default'],
+  daily:{date:'',claimed:false,loginCoins:50},
+  achievements:{},
+  stats:{solved:0,correct:0,wordSolved:0,decorated:0},
+  missions:[],
+};
+
+let currentDiff = 'random';
+let currentProblem = null;
+let timerInterval = null;
+let timeLeft = 60;
+let pendingChestId = null;
+let pendingChestItem = null;
+let selectedDecoItem = null;
+
+// ═══════════════════════════════════════════════════════════
+// LOCALSTORAGE
+// ═══════════════════════════════════════════════════════════
+function saveGame(){
+  try{localStorage.setItem('mathcraft_v3',JSON.stringify(S));}catch(e){}
+}
+function loadGame(){
+  try{
+    const d=localStorage.getItem('mathcraft_v3');
+    if(d){const p=JSON.parse(d);S={...S,...p};S.player={...{name:'플레이어',avatarIdx:0,level:1,xp:0,xpNeeded:100,coins:100,combo:0,bestCombo:0},...p.player};S.room={...{wallpaper:'w_default',floor:'f_default',placed:[]},...(p.room||{})};S.stats={...{solved:0,correct:0,wordSolved:0,decorated:0},...(p.stats||{})};S.daily={...{date:'',claimed:false,loginCoins:50},...(p.daily||{})};S.achievements=p.achievements||{};S.owned=p.owned||['w_default','f_default'];S.missions=p.missions||[];}
+  }catch(e){S.owned=['w_default','f_default'];}
+}
+
+// ═══════════════════════════════════════════════════════════
+// MATH UTILS
+// ═══════════════════════════════════════════════════════════
+function gcd(a,b){return b===0?a:gcd(b,a%b);}
+function lcm(a,b){return(a*b)/gcd(a,b);}
+function simplify(n,d){if(d===0)return{n:0,d:1};const g=gcd(Math.abs(n),Math.abs(d));return{n:n/g,d:d/g};}
+function ri(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)];}
+function frac(n,d,whole=0){
+  const w=whole?`<span class="whole-num">${whole}</span>`:'';
+  return `${w}<span class="frac"><span class="top">${n}</span><span class="bot">${d}</span></span>`;
+}
+function fracStr(n,d,whole=0){return whole?`${whole} ${n}/${d}`:`${n}/${d}`;}
+
+// ═══════════════════════════════════════════════════════════
+// PROBLEM GENERATION
+// ═══════════════════════════════════════════════════════════
+const DENS=[2,3,4,5,6,8,9,10,12];
+const DENS_PAIR_FRIENDLY=[2,3,4,5,6,8,10];
+
+function getLCD(d1,d2){
+  let l=lcm(d1,d2);
+  let tries=0;
+  while(l>36&&tries<10){d1=pick(DENS_PAIR_FRIENDLY);d2=pick(DENS_PAIR_FRIENDLY.filter(d=>d!==d1));l=lcm(d1,d2);tries++;}
+  return{d1,d2,l};
+}
+
+function buildSameAdd(){
+  const d=pick(DENS);const n1=ri(1,Math.floor(d/2));const n2=ri(1,d-n1);
+  const ans=simplify(n1+n2,d);
+  return{typeLabel:'같은 분모 덧셈',question:`${frac(n1,d)} + ${frac(n2,d)} = ?`,answer:ans,coins:ri(10,20),xp:8,hint:`분모가 같으면 분자끼리 더해요! ${n1}+${n2}=${n1+n2}`};
+}
+function buildSameSub(){
+  const d=pick(DENS);const n1=ri(2,d);const n2=ri(1,n1-1);
+  const ans=simplify(n1-n2,d);
+  return{typeLabel:'같은 분모 뺄셈',question:`${frac(n1,d)} - ${frac(n2,d)} = ?`,answer:ans,coins:ri(10,20),xp:8,hint:`분모가 같으면 분자끼리 빼요! ${n1}-${n2}=${n1-n2}`};
+}
+function buildLCDAdd(){
+  let{d1,d2,l}=getLCD(pick(DENS_PAIR_FRIENDLY),pick(DENS_PAIR_FRIENDLY));
+  while(d1===d2){d2=pick(DENS_PAIR_FRIENDLY);}
+  const n1=ri(1,d1-1);const n2=ri(1,d2-1);
+  const ansN=n1*(l/d1)+n2*(l/d2);const ans=simplify(ansN,l);
+  return{typeLabel:'통분 덧셈',question:`${frac(n1,d1)} + ${frac(n2,d2)} = ?`,answer:ans,coins:ri(30,50),xp:20,hint:`공통분모는 ${l}이에요. 통분 후 더해요!`};
+}
+function buildLCDSub(){
+  let{d1,d2,l}=getLCD(pick(DENS_PAIR_FRIENDLY),pick(DENS_PAIR_FRIENDLY));
+  while(d1===d2){d2=pick(DENS_PAIR_FRIENDLY);}
+  let n1=ri(1,d1),n2=ri(1,d2),tries=0;
+  while(n1*(l/d1)<=n2*(l/d2)&&tries<15){n1=ri(1,d1);n2=ri(1,d2);tries++;}
+  if(n1*(l/d1)<=n2*(l/d2)){const t=n1;n1=n2;n2=t;const td=d1;d1=d2;d2=td;}
+  const ansN=n1*(l/d1)-n2*(l/d2);const ans=simplify(ansN,l);
+  return{typeLabel:'통분 뺄셈',question:`${frac(n1,d1)} - ${frac(n2,d2)} = ?`,answer:ans,coins:ri(30,50),xp:20,hint:`공통분모는 ${l}이에요. 통분 후 빼요!`};
+}
+function buildMixedAdd(){
+  const d=pick([2,3,4,5,6,8]);const w1=ri(1,4);const n1=ri(1,d-1);const w2=ri(1,3);const n2=ri(1,d-1);
+  const totalN=(w1*d+n1)+(w2*d+n2);const raw=simplify(totalN,d);
+  const whole=Math.floor(raw.n/raw.d);const rem=raw.n%raw.d;
+  return{typeLabel:'대분수 덧셈',question:`${frac(n1,d,w1)} + ${frac(n2,d,w2)} = ?`,answer:{whole,n:rem,d:raw.d},isMixed:true,coins:ri(50,70),xp:28,hint:`자연수는 자연수끼리, 분수는 분수끼리 더해요!`};
+}
+function buildMixedSub(){
+  const d=pick([2,3,4,5,6,8]);let w1=ri(2,6),w2=ri(1,w1-1),n1=ri(1,d-1),n2=ri(1,d-1);
+  let totalN1=w1*d+n1,totalN2=w2*d+n2;
+  if(totalN1<totalN2){const t=totalN1;totalN1=totalN2;totalN2=t;}
+  const raw=simplify(totalN1-totalN2,d);
+  const whole=Math.floor(raw.n/raw.d);const rem=raw.n%raw.d;
+  return{typeLabel:'대분수 뺄셈',question:`${frac(n1,d,w1)} - ${frac(n2,d,w2)} = ?`,answer:{whole,n:rem,d:raw.d},isMixed:true,coins:ri(60,80),xp:32,hint:`분수 부분이 모자라면 자연수에서 1을 빌려와요!`};
+}
+
+const WORD_TMPL=[
+  (a,b)=>`민수는 피자를 <b>${a}</b>만큼 먹고, 영희는 <b>${b}</b>만큼 먹었습니다. 두 사람이 먹은 피자의 합은?`,
+  (a,b)=>`리본이 <b>${a}m</b>와 <b>${b}m</b>가 있습니다. 두 리본의 길이의 합은?`,
+  (a,b)=>`오전에 눈이 <b>${a}cm</b> 왔고, 오후에 <b>${b}cm</b> 왔습니다. 하루 동안 온 눈의 양은?`,
+  (a,b)=>`물통에 <b>${a}L</b>와 <b>${b}L</b>의 물이 있습니다. 물의 합은?`,
+];
+const WORD_SUB_TMPL=[
+  (a,b)=>`줄이 <b>${a}m</b> 있었는데 <b>${b}m</b>를 잘랐습니다. 남은 줄의 길이는?`,
+  (a,b)=>`물통에 <b>${a}L</b>의 물이 있었는데 <b>${b}L</b>를 마셨습니다. 남은 물의 양은?`,
+  (a,b)=>`밀가루가 <b>${a}kg</b> 있었는데 <b>${b}kg</b>를 썼습니다. 남은 밀가루는?`,
+];
+
+function buildWordAdd(){
+  let{d1,d2,l}=getLCD(pick(DENS_PAIR_FRIENDLY),pick(DENS_PAIR_FRIENDLY));
+  while(d1===d2){d2=pick(DENS_PAIR_FRIENDLY);}
+  const n1=ri(1,d1-1);const n2=ri(1,d2-1);
+  const ansN=n1*(l/d1)+n2*(l/d2);const ans=simplify(ansN,l);
+  const tmpl=pick(WORD_TMPL);
+  return{typeLabel:'서술형 덧셈',question:tmpl(fracStr(n1,d1),fracStr(n2,d2)),isWord:true,answer:ans,coins:ri(80,150),xp:45,hint:`두 분수를 통분(공통분모:${l})한 후 더해요!`};
+}
+function buildWordSub(){
+  let{d1,d2,l}=getLCD(pick(DENS_PAIR_FRIENDLY),pick(DENS_PAIR_FRIENDLY));
+  while(d1===d2){d2=pick(DENS_PAIR_FRIENDLY);}
+  let n1=ri(2,d1),n2=ri(1,d2-1),tries=0;
+  while(n1*(l/d1)<=n2*(l/d2)&&tries<15){n1=ri(2,d1);n2=ri(1,d2);tries++;}
+  const ansN=Math.abs(n1*(l/d1)-n2*(l/d2));const ans=simplify(ansN,l);
+  const tmpl=pick(WORD_SUB_TMPL);
+  return{typeLabel:'서술형 뺄셈',question:tmpl(fracStr(n1,d1),fracStr(n2,d2)),isWord:true,answer:ans,coins:ri(80,150),xp:45,hint:`두 분수를 통분(공통분모:${l})한 후 빼요!`};
+}
+
+function generateProblem(diff){
+  const map={
+    easy:[buildSameAdd,buildSameSub],
+    medium:[buildLCDAdd,buildLCDSub],
+    hard:[buildMixedAdd,buildMixedSub],
+    word:[buildWordAdd,buildWordSub],
+    random:[buildSameAdd,buildSameSub,buildLCDAdd,buildLCDSub,buildMixedAdd,buildMixedSub,buildWordAdd,buildWordSub],
+  };
+  return pick(map[diff]||map.random)();
+}
+
+// ═══════════════════════════════════════════════════════════
+// ANSWER CHECKING
+// ═══════════════════════════════════════════════════════════
+function checkAnswer(){
+  const whole=parseInt(document.getElementById('ans-whole').value)||0;
+  const num=parseInt(document.getElementById('ans-num').value)||0;
+  const den=parseInt(document.getElementById('ans-den').value)||0;
+  if(den===0)return false;
+  const studentN=whole*den+num;const studentD=den;
+  const student=simplify(studentN,studentD);
+  let correctN,correctD;
+  if(currentProblem.isMixed){
+    const a=currentProblem.answer;correctN=a.whole*a.d+a.n;correctD=a.d;
+  }else{correctN=currentProblem.answer.n;correctD=currentProblem.answer.d;}
+  const correct=simplify(correctN,correctD);
+  return student.n===correct.n&&student.d===correct.d;
+}
+
+// ═══════════════════════════════════════════════════════════
+// AUDIO (Web Audio API - no external files needed)
+// ═══════════════════════════════════════════════════════════
+let audioCtx=null;
+function getAudioCtx(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();return audioCtx;}
+function playTone(freq,dur,type='sine',vol=0.3){
+  try{
+    const ctx=getAudioCtx();const o=ctx.createOscillator();const g=ctx.createGain();
+    o.connect(g);g.connect(ctx.destination);o.type=type;o.frequency.setValueAtTime(freq,ctx.currentTime);
+    g.gain.setValueAtTime(vol,ctx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+dur);
+    o.start(ctx.currentTime);o.stop(ctx.currentTime+dur);
+  }catch(e){}
+}
+function sfx(type){
+  const t={
+    correct:()=>{playTone(523,.1);setTimeout(()=>playTone(659,.1),100);setTimeout(()=>playTone(784,.2),200);},
+    wrong:()=>{playTone(200,.3,'sawtooth',.2);},
+    coin:()=>{playTone(880,.05);setTimeout(()=>playTone(1100,.1),60);},
+    levelup:()=>{[523,587,659,698,784,880,988,1047].forEach((f,i)=>setTimeout(()=>playTone(f,.15),i*80));},
+    purchase:()=>{playTone(440,.1);setTimeout(()=>playTone(554,.15),100);},
+    chest:()=>{[200,300,400,500,700].forEach((f,i)=>setTimeout(()=>playTone(f,.1),i*100));},
+    achievement:()=>{playTone(784,.1);setTimeout(()=>playTone(880,.1),120);setTimeout(()=>playTone(1047,.3),240);},
+    place:()=>{playTone(660,.08);},
+  };
+  if(t[type])t[type]();
+}
+
+// ═══════════════════════════════════════════════════════════
+// PARTICLES & FLOATING TEXT
+// ═══════════════════════════════════════════════════════════
+function burst(x,y,count=12,emojis=['⭐','✨','🌟','💫']){
+  const p=document.getElementById('particles');
+  for(let i=0;i<count;i++){
+    const el=document.createElement('div');el.className='particle';
+    el.textContent=pick(emojis);el.style.cssText=`left:${x}px;top:${y}px;font-size:${ri(14,24)}px;--dx:${ri(-80,80)}px;--dy:${ri(-120,-20)}px;`;
+    p.appendChild(el);setTimeout(()=>el.remove(),1200);
+  }
+}
+function floatText(text,x,y,color='#ffd700'){
+  const p=document.getElementById('particles');
+  const el=document.createElement('div');el.className='float-text';
+  el.textContent=text;el.style.cssText=`left:${x}px;top:${y}px;color:${color};font-size:22px;`;
+  p.appendChild(el);setTimeout(()=>el.remove(),1000);
+}
+function getCenterXY(){return{x:window.innerWidth/2,y:window.innerHeight/2};}
+
+// ═══════════════════════════════════════════════════════════
+// REWARD SYSTEM
+// ═══════════════════════════════════════════════════════════
+function addCoins(n){S.player.coins+=n;updateHeader();sfx('coin');saveGame();}
+function addXP(n){
+  S.player.xp+=n;
+  while(S.player.xp>=S.player.xpNeeded){S.player.xp-=S.player.xpNeeded;levelUp();}
+  updateHeader();saveGame();
+}
+function levelUp(){
+  S.player.level++;S.player.xpNeeded=Math.floor(100*Math.pow(1.4,S.player.level-1));
+  const bonus=S.player.level*50;addCoins(bonus);
+  sfx('levelup');
+  const {x,y}=getCenterXY();burst(x,y,20,['🌟','⭐','✨','🎉','🎊']);
+  document.getElementById('levelup-num').textContent=`Lv.${S.player.level}`;
+  document.getElementById('levelup-body').textContent=`대단해요! 레벨이 올랐어요!`;
+  document.getElementById('levelup-coins').textContent=bonus;
+  openModal('modal-levelup');
+  checkAchievements();saveGame();
+}
+
+// ═══════════════════════════════════════════════════════════
+// QUIZ SYSTEM
+// ═══════════════════════════════════════════════════════════
+function setDiff(btn,diff){
+  currentDiff=diff;
+  document.querySelectorAll('.diff-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  nextProblem();
+}
+function startQuiz(navBtn){
+  showView('quiz',navBtn||document.getElementById('nav-quiz'));
+  if(!currentProblem)nextProblem();
+}
+function nextProblem(){
+  clearTimer();clearInputs();
+  document.getElementById('hint-text').classList.remove('show');
+  document.getElementById('feedback-overlay').classList.remove('show');
+  const card=document.getElementById('problem-card');
+  card.classList.remove('correct','wrong');
+  currentProblem=generateProblem(currentDiff);
+  renderProblem();startTimer();
+}
+function renderProblem(){
+  const p=currentProblem;
+  document.getElementById('prob-type-tag').textContent=p.typeLabel;
+  document.getElementById('prob-reward-tag').textContent=`💰 +${p.coins}`;
+  const pt=document.getElementById('prob-text');
+  if(p.isWord){
+    pt.innerHTML=`<div class="word-problem">${p.question}</div>`;
+  }else{
+    pt.innerHTML=p.question;
+  }
+}
+function clearInputs(){
+  document.getElementById('ans-whole').value='';
+  document.getElementById('ans-num').value='';
+  document.getElementById('ans-den').value='';
+}
+function startTimer(){
+  timeLeft=60;updateTimerUI();
+  timerInterval=setInterval(()=>{
+    timeLeft--;updateTimerUI();
+    if(timeLeft<=0){clearTimer();onTimeUp();}
+  },1000);
+}
+function clearTimer(){clearInterval(timerInterval);timerInterval=null;}
+function updateTimerUI(){
+  const pct=(timeLeft/60)*100;
+  const fill=document.getElementById('timer-fill');
+  const num=document.getElementById('timer-num');
+  fill.style.width=pct+'%';
+  fill.style.background=timeLeft>30?'var(--green)':timeLeft>15?'var(--gold)':'var(--red)';
+  num.textContent=timeLeft;
+}
+function onTimeUp(){
+  S.player.combo=0;updateCombo();
+  document.getElementById('hint-text').textContent='⏰ 시간 초과! '+currentProblem.hint;
+  document.getElementById('hint-text').classList.add('show');
+  const fo=document.getElementById('feedback-overlay');fo.textContent='⏰';fo.classList.add('show');
+  document.getElementById('problem-card').classList.add('wrong');
+  S.stats.solved++;updateMissions('solve');saveGame();
+  setTimeout(()=>nextProblem(),2000);
+}
+function submitAnswer(){
+  if(!currentProblem)return;
+  const den=parseInt(document.getElementById('ans-den').value)||0;
+  if(den===0){document.getElementById('ans-den').style.borderColor='var(--red)';setTimeout(()=>document.getElementById('ans-den').style.borderColor='',600);return;}
+  clearTimer();
+  const correct=checkAnswer();
+  S.stats.solved++;
+  if(correct){onCorrect();}else{onWrong();}
+}
+function onCorrect(){
+  S.stats.correct++;S.player.combo++;
+  if(S.player.combo>S.player.bestCombo)S.player.bestCombo=S.player.combo;
+  const comboBonus=Math.floor(currentProblem.coins*(S.player.combo>1?(1+S.player.combo*0.1):1));
+  const totalCoins=Math.min(comboBonus,currentProblem.coins*3);
+  addCoins(totalCoins);addXP(currentProblem.xp);
+  if(currentProblem.isWord)S.stats.wordSolved++;
+  updateMissions('solve');updateMissions('correct');if(S.player.combo>=3)updateMissions('combo');
+  sfx('correct');
+  const card=document.getElementById('problem-card');card.classList.add('correct');
+  const fo=document.getElementById('feedback-overlay');fo.textContent='✅';fo.classList.add('show');
+  updateCombo();
+  const {x,y}=getCenterXY();
+  burst(x,y-100,10,['⭐','✨','💫','🌟']);
+  floatText(`+${totalCoins}💰`,x,y-60,'#ffd700');
+  if(S.player.combo>1)floatText(`🔥${S.player.combo}콤보!`,x+80,y-80,'#ff6b35');
+  checkAchievements();saveGame();
+  setTimeout(()=>nextProblem(),1400);
+}
+function onWrong(){
+  S.player.combo=0;updateCombo();
+  sfx('wrong');
+  const card=document.getElementById('problem-card');card.classList.add('wrong');
+  const fo=document.getElementById('feedback-overlay');fo.textContent='❌';fo.classList.add('show');
+  document.getElementById('hint-text').textContent='💡 힌트: '+currentProblem.hint;
+  document.getElementById('hint-text').classList.add('show');
+  checkAchievements();saveGame();
+  setTimeout(()=>nextProblem(),2200);
+}
+function updateCombo(){
+  const badge=document.getElementById('combo-badge');
+  badge.textContent=S.player.combo>0?`🔥 ${S.player.combo} 콤보`:`🔥 0 콤보`;
+  if(S.player.combo>0){badge.classList.add('pulse');setTimeout(()=>badge.classList.remove('pulse'),300);}
+}
+
+// ═══════════════════════════════════════════════════════════
+// SHOP SYSTEM
+// ═══════════════════════════════════════════════════════════
+function filterShop(btn,cat){
+  document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderShop(cat);
+}
+function renderShop(cat='all'){
+  const grid=document.getElementById('shop-grid');grid.innerHTML='';
+  const items=Object.values(ALL_ITEMS).filter(item=>cat==='all'||item.type===cat);
+  items.forEach(item=>{
+    if(item.type==='box'&&cat==='all'){}
+    const owned=S.owned.includes(item.id);
+    const canAfford=S.player.coins>=item.price;
+    const div=document.createElement('div');
+    div.className=`shop-item${owned?' owned':''}${!canAfford&&!owned?' cant-afford':''}`;
+    const rarityClass=`rarity-${item.rarity}`;
+    const rarityText={common:'일반',rare:'희귀',legendary:'전설'}[item.rarity];
+    const emoji=item.emoji||(item.type==='wallpaper'?'🎨':'🌲');
+    div.innerHTML=`
+      <div class="rarity-badge ${rarityClass}">${rarityText}</div>
+      <div class="item-emoji">${emoji}</div>
+      <div class="item-name">${item.name}</div>
+      <div class="item-desc">${item.desc}</div>
+      ${owned?'<div class="owned-badge">✓ 보유중</div>':`<div class="item-price"><span>💰</span><span>${item.price}</span></div>`}
+    `;
+    if(!owned)div.onclick=()=>buyItem(item.id);
+    grid.appendChild(div);
+  });
+}
+function buyItem(id){
+  const item=ALL_ITEMS[id];if(!item)return;
+  if(S.owned.includes(id)){return;}
+  if(S.player.coins<item.price){
+    const grid=document.getElementById('shop-grid');
+    grid.style.animation='wrongShake .4s ease';setTimeout(()=>grid.style.animation='',400);
+    floatText('코인이 부족해요!',getCenterXY().x,getCenterXY().y,'var(--red)');return;
+  }
+  S.player.coins-=item.price;
+  if(item.type==='box'){openChest(id);}
+  else{
+    S.owned.push(id);sfx('purchase');
+    const{x,y}=getCenterXY();burst(x,y,8,['✨','⭐','🌟']);
+    floatText(`${item.emoji} 획득!`,x,y-80,'#ffd700');
+    if(item.rarity==='legendary')setTimeout(()=>{sfx('achievement');},200);
+    checkAchievements();
+  }
+  updateHeader();renderShop(document.querySelector('.cat-btn.active')?.dataset?.cat||'all');
+  saveGame();
+}
+function openChest(boxId){
+  pendingChestId=boxId;
+  const box=ALL_ITEMS[boxId];
+  document.getElementById('chest-emoji').textContent=box.emoji;
+  document.getElementById('chest-title').textContent=`${box.name} 개봉!`;
+  document.getElementById('chest-body').textContent='상자를 열고 있어요...두근두근!';
+  document.getElementById('chest-reveal').classList.add('hidden');
+  document.getElementById('chest-open-btn').textContent='🎁 개봉!';
+  document.getElementById('chest-open-btn').onclick=openChestReveal;
+  openModal('modal-chest');sfx('chest');
+}
+function openChestReveal(){
+  const rarityMap={box_common:'common',box_rare:'rare',box_legendary:'legendary'};
+  const targetRarity=rarityMap[pendingChestId]||'common';
+  const pool=Object.values(ALL_ITEMS).filter(i=>i.rarity===targetRarity&&!['box','wallpaper','floor'].includes(i.type)&&!S.owned.includes(i.id));
+  const allPool=Object.values(ALL_ITEMS).filter(i=>i.rarity===targetRarity&&!['box'].includes(i.type));
+  const chosen=pick(pool.length>0?pool:allPool);
+  pendingChestItem=chosen;
+  if(!S.owned.includes(chosen.id))S.owned.push(chosen.id);
+  const rarityColors={common:'#888',rare:'#2196f3',legendary:'#ff6b35'};
+  const rarityText={common:'일반',rare:'희귀',legendary:'전설'};
+  document.getElementById('chest-item-emoji').textContent=chosen.emoji||(chosen.type==='wallpaper'?'🎨':'🌲');
+  document.getElementById('chest-item-name').textContent=chosen.name;
+  document.getElementById('chest-item-rarity').textContent=rarityText[chosen.rarity];
+  document.getElementById('chest-item-rarity').style.background=rarityColors[chosen.rarity]+'44';
+  document.getElementById('chest-item-rarity').style.color=rarityColors[chosen.rarity];
+  document.getElementById('chest-item-desc').textContent=chosen.desc;
+  document.getElementById('chest-body').textContent='아이템 획득!';
+  document.getElementById('chest-reveal').classList.remove('hidden');
+  document.getElementById('chest-open-btn').textContent='닫기';
+  document.getElementById('chest-open-btn').onclick=()=>{closeModal('modal-chest');checkAchievements();saveGame();renderShop('all');};
+  const{x,y}=getCenterXY();burst(x,y,15,['✨','⭐','🌟','💫','🎊']);sfx('purchase');
+}
+
+// ═══════════════════════════════════════════════════════════
+// ROOM DECORATION
+// ═══════════════════════════════════════════════════════════
+function renderDecoSidebar(){
+  const sidebar=document.getElementById('deco-sidebar');sidebar.innerHTML='';
+  const cats=[
+    {label:'🎨 벽지',items:Object.values(WALLPAPERS)},
+    {label:'🌲 바닥',items:Object.values(FLOORS)},
+    {label:'🛋️ 가구',items:Object.values(FURNITURES)},
+    {label:'🌿 장식',items:Object.values(DECORATIONS)},
+    {label:'🐾 펫',items:Object.values(PETS)},
+  ];
+  cats.forEach(cat=>{
+    const ownedItems=cat.items.filter(i=>S.owned.includes(i.id));
+    if(ownedItems.length===0)return;
+    const title=document.createElement('div');title.className='deco-cat-title';title.textContent=cat.label;sidebar.appendChild(title);
+    ownedItems.forEach(item=>{
+      const div=document.createElement('div');div.className='deco-item'+(selectedDecoItem===item.id?' selected':'');
+      const emoji=item.emoji||(item.type==='wallpaper'?'🎨':'🌲');
+      div.innerHTML=`<div class="deco-item-emoji">${emoji}</div><div class="deco-item-name">${item.name}</div>`;
+      div.onclick=()=>selectDecoItem(item.id);
+      sidebar.appendChild(div);
+    });
+  });
+}
+function selectDecoItem(id){
+  const item=ALL_ITEMS[id];if(!item)return;
+  selectedDecoItem=id;
+  document.querySelectorAll('.deco-item').forEach(el=>el.classList.remove('selected'));
+  document.querySelectorAll('.deco-item').forEach(el=>{
+    if(el.querySelector('.deco-item-name')?.textContent===item.name)el.classList.add('selected');
+  });
+  if(item.type==='wallpaper'){
+    S.room.wallpaper=id;applyRoomTheme();saveGame();selectedDecoItem=null;
+    renderDecoSidebar();document.getElementById('deco-hint').textContent='✅ 벽지 적용됨!';
+    setTimeout(()=>document.getElementById('deco-hint').textContent='아이템을 선택 후 방 안을 클릭하세요 👆',2000);
+    return;
+  }
+  if(item.type==='floor'){
+    S.room.floor=id;applyRoomTheme();saveGame();selectedDecoItem=null;
+    renderDecoSidebar();document.getElementById('deco-hint').textContent='✅ 바닥 적용됨!';
+    setTimeout(()=>document.getElementById('deco-hint').textContent='아이템을 선택 후 방 안을 클릭하세요 👆',2000);
+    return;
+  }
+  document.getElementById('deco-room').classList.add('placing');
+  document.getElementById('deco-hint').textContent=`"${item.name}" 선택됨 - 방 안을 클릭해서 배치!`;
+}
+function decoRoomClick(e){
+  if(!selectedDecoItem)return;
+  const item=ALL_ITEMS[selectedDecoItem];if(!item)return;
+  const room=document.getElementById('deco-room');
+  const rect=room.getBoundingClientRect();
+  const x=((e.clientX-rect.left)/rect.width*100).toFixed(1);
+  const y=((e.clientY-rect.top)/rect.height*100).toFixed(1);
+  S.room.placed.push({id:selectedDecoItem,x:parseFloat(x),y:parseFloat(y)});
+  S.stats.decorated++;
+  sfx('place');renderDecoItems();
+  document.getElementById('deco-hint').textContent='아이템을 선택 후 방 안을 클릭하세요 👆';
+  document.getElementById('deco-room').classList.remove('placing');
+  selectedDecoItem=null;renderDecoSidebar();
+  updateMissions('decorate');checkAchievements();saveGame();
+}
+function renderDecoItems(){
+  const layer=document.getElementById('deco-items-layer');layer.innerHTML='';
+  S.room.placed.forEach((p,i)=>{
+    const item=ALL_ITEMS[p.id];if(!item)return;
+    const el=document.createElement('div');el.className='deco-placed-item';
+    el.textContent=item.emoji||(item.type==='wallpaper'?'🎨':'🌲');
+    el.style.left=p.x+'%';el.style.top=p.y+'%';
+    el.title=item.name;
+    el.onclick=(e)=>{e.stopPropagation();S.room.placed.splice(i,1);renderDecoItems();saveGame();};
+    layer.appendChild(el);
+  });
+}
+function applyRoomTheme(){
+  const w=WALLPAPERS[S.room.wallpaper]||WALLPAPERS.w_default;
+  const f=FLOORS[S.room.floor]||FLOORS.f_default;
+  ['main-wall','deco-wall'].forEach(id=>{const el=document.getElementById(id);if(el){if(w.css.includes('gradient')||w.css.includes('#')||w.css.includes('rgb')){el.style.background=w.css;}else{el.style.background=w.css;}}});
+  ['main-floor','deco-floor'].forEach(id=>{const el=document.getElementById(id);if(el){el.style.background=f.css;}});
+}
+function renderMainRoomItems(){
+  const layer=document.getElementById('main-items');
+  const hint=document.getElementById('main-empty-hint');
+  layer.querySelectorAll('.room-item').forEach(el=>el.remove());
+  if(S.room.placed.length===0){hint.style.display='flex';}
+  else{
+    hint.style.display='none';
+    S.room.placed.forEach(p=>{
+      const item=ALL_ITEMS[p.id];if(!item)return;
+      const el=document.createElement('div');el.className='room-item';
+      el.textContent=item.emoji||(item.type==='wallpaper'?'🎨':'🌲');
+      el.style.left=p.x+'%';el.style.top=p.y+'%';
+      el.title=item.name;
+      layer.appendChild(el);
+    });
+  }
+}
+function saveRoom(){
+  saveGame();applyRoomTheme();renderMainRoomItems();
+  const {x,y}=getCenterXY();floatText('💾 저장됨!',x,y,'var(--green)');sfx('coin');
+}
+function clearRoom(){
+  if(!confirm('방의 모든 아이템을 삭제할까요?'))return;
+  S.room.placed=[];renderDecoItems();renderMainRoomItems();saveGame();
+}
+
+// ═══════════════════════════════════════════════════════════
+// DAILY SYSTEM
+// ═══════════════════════════════════════════════════════════
+function todayStr(){return new Date().toISOString().slice(0,10);}
+function checkDailyReset(){
+  const today=todayStr();
+  if(S.daily.date!==today){
+    S.daily.date=today;S.daily.claimed=false;
+    S.missions=buildMissions();
+    saveGame();
+  }
+  document.getElementById('daily-dot').classList.toggle('show',!S.daily.claimed);
+}
+function buildMissions(){
+  return[
+    {id:'solve5',icon:'📝',name:'문제 5개 풀기',goal:5,progress:0,reward:30,done:false},
+    {id:'correct3',icon:'✅',name:'연속 3정답',goal:3,progress:0,reward:50,done:false},
+    {id:'visit_shop',icon:'🛍️',name:'상점 방문하기',goal:1,progress:0,reward:20,done:false},
+    {id:'decorate',icon:'🏠',name:'방 꾸미기',goal:1,progress:0,reward:30,done:false},
+  ];
+}
+function updateMissions(action){
+  S.missions.forEach(m=>{
+    if(m.done)return;
+    if(action==='solve'&&m.id==='solve5'){m.progress=Math.min(m.progress+1,m.goal);}
+    if(action==='correct'&&m.id==='correct3'&&S.player.combo>=3){m.progress=3;}
+    if(action==='shop'&&m.id==='visit_shop'){m.progress=1;}
+    if(action==='decorate'&&m.id==='decorate'){m.progress=1;}
+    if(m.progress>=m.goal&&!m.done){
+      m.done=true;addCoins(m.reward);
+      floatText(`미션 완료! +${m.reward}💰`,getCenterXY().x,getCenterXY().y-40,'var(--green)');sfx('achievement');
+    }
+  });
+  renderMissions();saveGame();
+}
+function renderMissions(){
+  const list=document.getElementById('mission-list');if(!list)return;
+  list.innerHTML='';
+  (S.missions||[]).forEach(m=>{
+    const pct=Math.min((m.progress/m.goal)*100,100);
+    const div=document.createElement('div');div.className='mission-item';
+    div.innerHTML=`
+      <div class="mission-icon">${m.icon}</div>
+      <div class="mission-info">
+        <div class="mission-name">${m.name}${m.done?' ✅':''}</div>
+        <div class="mission-prog">${m.progress}/${m.goal}</div>
+        <div class="mission-bar"><div class="mission-bar-fill" style="width:${pct}%"></div></div>
+      </div>
+      <div class="mission-reward">+${m.reward}💰</div>
+    `;
+    list.appendChild(div);
+  });
+}
+function showDailyModal(){
+  const today=todayStr();
+  document.getElementById('daily-body').textContent=S.daily.claimed?`오늘(${today}) 보상을 이미 받았어요! 내일 또 받아요 😊`:`오늘의 로그인 보상을 받으세요!`;
+  const chips=document.getElementById('daily-chips');chips.innerHTML='';
+  const chip=document.createElement('div');chip.className='reward-chip gold';chip.innerHTML=`💰 <span>${S.daily.loginCoins}</span>`;chips.appendChild(chip);
+  document.getElementById('daily-claim-btn').disabled=S.daily.claimed;
+  document.getElementById('daily-claim-btn').textContent=S.daily.claimed?'내일 또 와요!':'받기!';
+  openModal('modal-daily');
+}
+function claimDaily(){
+  if(S.daily.claimed)return;
+  S.daily.claimed=true;addCoins(S.daily.loginCoins);
+  document.getElementById('daily-dot').classList.remove('show');
+  closeModal('modal-daily');
+  const {x,y}=getCenterXY();burst(x,y,12,['💰','⭐','✨']);
+  saveGame();
+}
+
+// ═══════════════════════════════════════════════════════════
+// ACHIEVEMENTS
+// ═══════════════════════════════════════════════════════════
+function checkAchievements(){
+  const checks={
+    first_correct:S.stats.correct>=1,
+    solved_10:S.stats.solved>=10,
+    solved_50:S.stats.solved>=50,
+    solved_100:S.stats.solved>=100,
+    combo_5:S.player.bestCombo>=5,
+    combo_10:S.player.bestCombo>=10,
+    level_5:S.player.level>=5,
+    level_10:S.player.level>=10,
+    have_pet:S.owned.some(id=>PETS[id]),
+    have_legendary:S.owned.some(id=>ALL_ITEMS[id]?.rarity==='legendary'),
+    decorate_5:S.stats.decorated>=5,
+    word_master:S.stats.wordSolved>=10,
+  };
+  Object.entries(checks).forEach(([id,cond])=>{
+    if(cond&&!S.achievements[id]){
+      S.achievements[id]=true;
+      const ach=ACHIEVEMENTS[id];if(!ach)return;
+      addCoins(ach.reward);sfx('achievement');
+      document.getElementById('ach-icon').textContent=ach.icon;
+      document.getElementById('ach-name').textContent=ach.name;
+      document.getElementById('ach-desc').textContent=ach.desc;
+      document.getElementById('ach-reward').textContent=ach.reward;
+      setTimeout(()=>openModal('modal-achievement'),500);
+      saveGame();
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// UI & NAVIGATION
+// ═══════════════════════════════════════════════════════════
+function updateHeader(){
+  const p=S.player;
+  document.getElementById('hdr-avatar').textContent=AVATARS[p.avatarIdx]?.emoji||'🧙';
+  document.getElementById('hdr-name').textContent=p.name;
+  document.getElementById('hdr-level').textContent=`Lv.${p.level}`;
+  document.getElementById('hdr-coins').textContent=p.coins.toLocaleString();
+  const pct=Math.min((p.xp/p.xpNeeded)*100,100);
+  document.getElementById('hdr-xp-fill').style.width=pct+'%';
+  document.getElementById('hdr-xp-label').textContent=`${p.xp}/${p.xpNeeded}`;
+}
+function showView(name,navBtn){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('v-'+name)?.classList.add('active');
+  if(navBtn)navBtn.classList.add('active');
+  if(name==='shop'){renderShop('all');updateMissions('shop');}
+  if(name==='decorate'){applyRoomTheme();renderDecoSidebar();renderDecoItems();}
+  if(name==='main'){applyRoomTheme();renderMainRoomItems();renderMissions();}
+}
+function openModal(id){document.getElementById(id)?.classList.add('show');}
+function closeModal(id){document.getElementById(id)?.classList.remove('show');}
+
+// ═══════════════════════════════════════════════════════════
+// START SCREEN
+// ═══════════════════════════════════════════════════════════
+function renderAvatarGrid(){
+  const grid=document.getElementById('avatar-grid');grid.innerHTML='';
+  AVATARS.forEach((a,i)=>{
+    const btn=document.createElement('button');btn.className='avatar-btn'+(i===0?' selected':'');
+    btn.innerHTML=`<div>${a.emoji}</div><div class="avatar-label">${a.name}</div>`;
+    btn.onclick=()=>{document.querySelectorAll('.avatar-btn').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');S.player.avatarIdx=i;};
+    grid.appendChild(btn);
+  });
+}
+function createStars(){
+  const c=document.getElementById('stars');
+  for(let i=0;i<60;i++){
+    const s=document.createElement('div');s.className='star';
+    const size=ri(2,5);
+    s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;width:${size}px;height:${size}px;animation-delay:${Math.random()*2}s;animation-duration:${1.5+Math.random()*2}s;`;
+    c.appendChild(s);
+  }
+}
+function startGame(){
+  const name=document.getElementById('name-input').value.trim()||'수학 탐험가';
+  S.player.name=name;
+  S.started=true;
+  if(S.player.coins===undefined)S.player.coins=100;
+  if(S.missions.length===0)S.missions=buildMissions();
+  saveGame();
+  document.getElementById('s-start').classList.remove('active');
+  document.getElementById('s-game').classList.add('active');
+  updateHeader();applyRoomTheme();renderMainRoomItems();renderMissions();checkDailyReset();
+  if(!S.daily.claimed){setTimeout(()=>showDailyModal(),800);}
+}
+
+// ═══════════════════════════════════════════════════════════
+// KEYBOARD
+// ═══════════════════════════════════════════════════════════
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){
+    if(document.getElementById('s-start').classList.contains('active')){startGame();return;}
+    if(document.getElementById('v-quiz').classList.contains('active'))submitAnswer();
+  }
+});
+
+// ═══════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════
+function init(){
+  createStars();renderAvatarGrid();
+  loadGame();
+  if(S.started){
+    document.getElementById('s-start').classList.remove('active');
+    document.getElementById('s-game').classList.add('active');
+    updateHeader();applyRoomTheme();renderMainRoomItems();renderMissions();checkDailyReset();
+  }
+  // pre-select correct avatar btn
+  document.querySelectorAll('.avatar-btn').forEach((btn,i)=>{
+    btn.classList.toggle('selected',i===S.player.avatarIdx);
+    btn.onclick=()=>{document.querySelectorAll('.avatar-btn').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');S.player.avatarIdx=i;};
+  });
+}
+window.addEventListener('load',init);
+</script>
+</body>
+</html>
